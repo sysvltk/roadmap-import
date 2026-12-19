@@ -241,7 +241,7 @@ exports.activate = (ctx) => {
 				doneAt: typeof s.doneAt === "string" ? s.doneAt : null,
 				summary: str(s.summary, 500),
 				section: str(s.section, 200),
-				ref: /^[\w-]{1,40}$/.test(s.ref || "") ? s.ref : "",
+				refs: [...new Set([...(Array.isArray(s.refs) ? s.refs : []), s.ref])].filter((x) => typeof x === "string" && /^[\w-]{1,40}$/.test(x)).slice(0, 6),
 				weak: cleanList(s.weak, 6, 160),
 				materials: cleanMaterials(s.materials),
 			};
@@ -512,14 +512,21 @@ exports.activate = (ctx) => {
 				const roadmap = state.roadmaps.find((r) => r.id === roadmapId);
 				const slug = roadmap && (roadmap.source.match(/^roadmap\.sh\/([\w-]+)$/) || [])[1];
 				if (!slug) return;
-				const step = roadmap.steps.find((s) => s.ref && (!s.materials || (retry && s.materials.error && !s.materials.retried)));
+				const step = roadmap.steps.find((s) => s.refs.length && (!s.materials || (retry && s.materials.error && !s.materials.retried)));
 				if (!step || ctx.signal.aborted) return;
 				let materials;
 				try {
-					const res = await fetch(`https://api.roadmap.sh/v1-official-roadmap-topic/${slug}/${step.ref}`, { headers: { accept: "application/json", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
-					if (!res.ok) throw new Error(`HTTP ${res.status}`);
-					const data = await res.json();
-					materials = cleanMaterials({ description: shortText(data.description), resources: data.resources, fetchedAt: new Date().toISOString() });
+					// A step made from several roadmap.sh topics (an AI merge) gets all their
+					// links, de-duplicated, and the first topic's description.
+					const parts = [];
+					for (const ref of step.refs) {
+						const res = await fetch(`https://api.roadmap.sh/v1-official-roadmap-topic/${slug}/${ref}`, { headers: { accept: "application/json", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
+						if (!res.ok) throw new Error(`HTTP ${res.status}`);
+						parts.push(await res.json());
+					}
+					const seen = new Set();
+					const resources = parts.flatMap((d) => (Array.isArray(d.resources) ? d.resources : [])).filter((r) => r && r.url && !seen.has(r.url) && seen.add(r.url));
+					materials = cleanMaterials({ description: shortText(parts.map((d) => d.description).find(Boolean)), resources, fetchedAt: new Date().toISOString() });
 				} catch (error) {
 					if (ctx.signal.aborted) return;
 					materials = { description: "", resources: [], error: String(error && error.message || error).slice(0, 200), fetchedAt: new Date().toISOString(), retried: Boolean(retry) };

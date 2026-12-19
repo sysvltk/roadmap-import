@@ -481,7 +481,7 @@ function parseJson(text) {
 	try { data = JSON.parse(text); } catch { return null; }
 	const steps = Array.isArray(data) ? data : data && Array.isArray(data.steps) ? data.steps : null;
 	if (!steps) return null;
-	const leaf = (s) => Object.assign(node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []), typeof s.ref === "string" && s.ref ? { ref: s.ref } : {});
+	const leaf = (s) => Object.assign(node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []), stepRefs(s).length ? { refs: stepRefs(s) } : {});
 	const source = data && typeof data.source === "string" ? data.source : "";
 	const valid = steps.filter((s) => s && typeof s.title === "string");
 	// Steps carrying "section" (exported at subtopic level) regroup under their sections.
@@ -513,7 +513,7 @@ export const treeDepth = (roots) => roots.length ? 1 + Math.max(0, ...roots.map(
 const allTitles = (n) => n.children.flatMap((c) => [c.title, ...c.topics, ...allTitles(c)]);
 
 export function flatten(roots, level = "sections") {
-	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(n.ref ? { ref: n.ref } : {}) });
+	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(n.ref ? { refs: [n.ref] } : {}) });
 	if (level !== "subtopics") return roots.map(asStep);
 	return roots.flatMap((r) => (r.children.length ? r.children.map((c) => {
 		// The parent section stays visible next to the step (and in the brief).
@@ -541,6 +541,9 @@ const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.
 
 // Match new steps to old ones by title; matched steps keep id/progress. Old steps
 // with progress that the new version no longer has stay, after their old neighbour.
+// roadmap.sh node ids of a step (older data kept a single "ref").
+export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
+
 export function mergeSteps(oldSteps, newSteps) {
 	const used = new Set();
 	const merged = newSteps.map((s) => {
@@ -553,7 +556,7 @@ export function mergeSteps(oldSteps, newSteps) {
 		}
 		if (best && score >= 0.75) {
 			used.add(best.id);
-			const keepMaterials = best.materials && (!s.ref || s.ref === best.ref);
+			const keepMaterials = best.materials && stepRefs(s).join() === stepRefs(best).join();
 			return { ...s, id: best.id, status: best.status, sessionIds: best.sessionIds, doneAt: best.doneAt, summary: best.summary, weak: best.weak, ...(keepMaterials ? { materials: best.materials } : {}), _match: hasProgress(best) ? "kept-progress" : "kept" };
 		}
 		return { ...s, _match: "new" };
@@ -579,7 +582,7 @@ export function toMarkdown(roadmap) {
 	return lines.join("\n") + "\n";
 }
 export function toJson(roadmap) {
-	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, source: roadmap.source || undefined, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}), ...(s.ref ? { ref: s.ref } : {}) })) }, null, 2);
+	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, source: roadmap.source || undefined, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}), ...(stepRefs(s).length ? { refs: stepRefs(s) } : {}) })) }, null, 2);
 }
 
 // ---- small DOM helpers -----------------------------------------------------------
@@ -915,10 +918,14 @@ export function activate(ctx) {
 					const used = new Set();
 					draft.steps = result.steps.map((s) => {
 						const next = { title: s.title, goal: s.goal, topics: s.topics };
+						// roadmap.sh topics of every original step this one comes from: the step
+						// keeps its materials even after a split, merge or translation.
+						const refs = [...new Set(s.from.flatMap((i) => stepRefs(original[i - 1])))].slice(0, 6);
+						if (refs.length) next.refs = refs;
 						const src = s.from.length === 1 && ["kept", "edited", "moved"].includes(s.change) ? original[s.from[0] - 1] : null;
 						if (src && src.id && !used.has(src.id)) {
 							used.add(src.id);
-							Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary });
+							Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary, weak: src.weak, ...(src.materials ? { materials: src.materials } : {}) });
 						}
 						return next;
 					});
@@ -999,7 +1006,7 @@ export function activate(ctx) {
 				}
 				if (nextIndex(r) < 0) root.append(el("p", "rmi-ok", T.allDone));
 
-				const withRef = r.steps.filter((s) => s.ref);
+				const withRef = r.steps.filter((s) => stepRefs(s).length);
 				if (withRef.length && (r.source || "").startsWith("roadmap.sh/")) {
 					const got = withRef.filter((s) => s.materials && !s.materials.error).length;
 					const failed = withRef.filter((s) => s.materials && s.materials.error).length;
