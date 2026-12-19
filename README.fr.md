@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>v0.5.1</b> · MIT · LearnHarness 0.9.2+
+  <b>v0.6.0</b> · MIT · LearnHarness 0.9.2+
   <br>
   <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <b>Français</b>
 </p>
@@ -32,6 +32,8 @@ flowchart LR
 | **Revoir avec l'IA** | Adapte la roadmap à une session Teach par étape : objectifs vérifiables, ordre des prérequis, découpage ou fusion selon la durée de session. Aucune étape d'origine n'est perdue, et vous acceptez ou refusez la proposition |
 | **Une session par étape** | Cliquez sur Commencer et ouvrez une session Teach : l'objectif, les thèmes et les étapes terminées sont placés devant votre premier message. En mode automatique, chaque nouvelle session prend l'étape suivante |
 | **Outils du professeur** | Le professeur peut lancer l'étape suivante et, après vous avoir évalué, la coche avec un résumé d'une ligne |
+| **Les points faibles vous suivent** | En terminant une étape, le professeur note ce qui était fragile. Les étapes suivantes commencent par un court échauffement sur ces points, et le professeur les retire dès que vous les maîtrisez |
+| **Ressources de l'étape** | Pour les imports roadmap.sh, chaque étape reçoit la description du thème et des liens vers des cours, articles et vidéos ; le professeur en recommande un ou deux |
 | **La progression survit aux mises à jour** | Importez une version plus récente dans la même roadmap : les étapes correspondantes gardent leur statut et leurs sessions |
 | **Export** | Copier en Markdown, ou télécharger en .md et .json (le JSON se réimporte tel quel) |
 | **Six langues** | Interface, prompts des étapes et analyse de l'import, plus une langue des cours par roadmap |
@@ -79,7 +81,8 @@ sessions se lit comme la roadmap elle-même.
 
 - Vos roadmaps restent sur votre ordinateur, dans le dossier `data/` du plugin.
 - Une requête vers internet ne part que lorsque vous cliquez sur **Charger depuis le lien**,
-  et seulement vers ce site.
+  et seulement vers ce site. Pour les imports roadmap.sh avec les ressources activées, le
+  plugin charge ensuite les ressources de chaque étape depuis api.roadmap.sh.
 - Les fonctions d'IA utilisent les modèles réglés dans Settings → Agent → Models. Le plugin
   n'apporte ni modèle ni clé à lui.
 

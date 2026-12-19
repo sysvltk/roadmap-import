@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>v0.5.1</b> · MIT · LearnHarness 0.9.2+
+  <b>v0.6.0</b> · MIT · LearnHarness 0.9.2+
   <br>
   <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a>
 </p>
@@ -32,6 +32,8 @@ flowchart LR
 | **Mit KI prüfen** | Passt die Roadmap an eine Teach-Sitzung pro Schritt an: überprüfbare Ziele, Reihenfolge nach Voraussetzungen, Teilen oder Zusammenlegen passend zur Sitzungslänge. Kein ursprünglicher Schritt geht verloren, und du übernimmst oder verwirfst den Vorschlag |
 | **Eine Sitzung pro Schritt** | Drücke Starten und öffne eine Teach-Sitzung: Ziel, Themen und erledigte Schritte stehen vor deiner ersten Nachricht. Im Automatikmodus nimmt jede neue Sitzung den nächsten Schritt |
 | **Werkzeuge für den Lehrer** | Der Lehrer kann den nächsten Schritt starten und hakt ihn nach der Prüfung mit einer einzeiligen Zusammenfassung ab |
+| **Schwachstellen wandern mit** | Beim Abschließen eines Schritts notiert der Lehrer, was noch wackelig war. Die nächsten Schritte beginnen mit einem kurzen Aufwärmen dazu, und der Lehrer entfernt die Punkte, sobald du sie sicher beherrschst |
+| **Materialien zum Schritt** | Bei roadmap.sh-Importen erhält jeder Schritt die Themenbeschreibung und Links zu Kursen, Artikeln und Videos; der Lehrer empfiehlt ein oder zwei davon |
 | **Fortschritt übersteht Updates** | Importiere eine neuere Version in dieselbe Roadmap: passende Schritte behalten Status und Sitzungen |
 | **Export** | Als Markdown kopieren oder als .md und .json herunterladen (das JSON lässt sich wieder importieren) |
 | **Sechs Sprachen** | Oberfläche, Schritt-Prompts und Import-Parser, dazu eine Unterrichtssprache pro Roadmap |
@@ -78,7 +80,7 @@ Sitzungsliste wie die Roadmap selbst liest.
 ## Datenschutz
 
 - Deine Roadmaps bleiben auf deinem Rechner, im Ordner `data/` des Plugins.
-- Eine Anfrage ins Internet geht nur raus, wenn du **Über Link laden** drückst, und nur an diese Website.
+- Eine Anfrage ins Internet geht nur raus, wenn du **Über Link laden** drückst, und nur an diese Website. Bei roadmap.sh-Importen mit aktivierten Materialien lädt das Plugin danach die Materialien jedes Schritts von api.roadmap.sh.
 - KI-Funktionen nutzen die Modelle aus Settings → Agent → Models. Das Plugin bringt keine
   eigenen Modelle oder Schlüssel mit.
 

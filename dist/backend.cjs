@@ -23,13 +23,13 @@ const LANGS = {
 	fr: { en: "French", self: "français" },
 };
 const LABELS = {
-	ru: { lang: "Язык урока", section: "Раздел", goal: "Цель", covers: "Темы", done: "Уже пройдено", none: "ничего (это первый шаг)", teach: "Проведи урок по этому шагу: цель шага — цель сессии; пройденные шаги заново с нуля не объясняй." },
-	en: { lang: "Lesson language", section: "Section", goal: "Goal", covers: "Covers", done: "Already completed", none: "nothing yet (this is the first step)", teach: "Teach this step: use the goal as the session goal and do not re-teach completed steps from scratch." },
+	ru: { weak: "Сначала повтори (слабые места прошлых шагов)", materials: "Материалы (roadmap.sh)", lang: "Язык урока", section: "Раздел", goal: "Цель", covers: "Темы", done: "Уже пройдено", none: "ничего (это первый шаг)", teach: "Проведи урок по этому шагу: цель шага — цель сессии; пройденные шаги заново с нуля не объясняй." },
+	en: { weak: "Revisit first (weak spots from earlier steps)", materials: "Materials (roadmap.sh)", lang: "Lesson language", section: "Section", goal: "Goal", covers: "Covers", done: "Already completed", none: "nothing yet (this is the first step)", teach: "Teach this step: use the goal as the session goal and do not re-teach completed steps from scratch." },
 	// The language line keeps "(Lesson language)" so the teacher instructions recognise it in any language.
-	pt: { lang: "Idioma da aula (Lesson language)", section: "Seção", goal: "Objetivo", covers: "Temas", done: "Já concluído", none: "nada ainda (este é o primeiro passo)", teach: "Dê a aula deste passo: o objetivo do passo é o objetivo da sessão; não reensine do zero os passos já concluídos." },
-	es: { lang: "Idioma de la clase (Lesson language)", section: "Sección", goal: "Objetivo", covers: "Temas", done: "Ya completado", none: "nada aún (este es el primer paso)", teach: "Imparte la clase de este paso: el objetivo del paso es el objetivo de la sesión; no vuelvas a enseñar desde cero los pasos ya completados." },
-	de: { lang: "Unterrichtssprache (Lesson language)", section: "Abschnitt", goal: "Ziel", covers: "Themen", done: "Bereits erledigt", none: "noch nichts (das ist der erste Schritt)", teach: "Unterrichte diesen Schritt: das Ziel des Schritts ist das Ziel der Sitzung; erledigte Schritte nicht noch einmal von null erklären." },
-	fr: { lang: "Langue du cours (Lesson language)", section: "Section", goal: "Objectif", covers: "Thèmes", done: "Déjà terminé", none: "rien pour l'instant (c'est la première étape)", teach: "Fais le cours de cette étape : l'objectif de l'étape est l'objectif de la session ; ne réexplique pas depuis zéro les étapes déjà terminées." },
+	pt: { weak: "Revise primeiro (pontos fracos de passos anteriores)", materials: "Materiais (roadmap.sh)", lang: "Idioma da aula (Lesson language)", section: "Seção", goal: "Objetivo", covers: "Temas", done: "Já concluído", none: "nada ainda (este é o primeiro passo)", teach: "Dê a aula deste passo: o objetivo do passo é o objetivo da sessão; não reensine do zero os passos já concluídos." },
+	es: { weak: "Repasa primero (puntos débiles de pasos anteriores)", materials: "Materiales (roadmap.sh)", lang: "Idioma de la clase (Lesson language)", section: "Sección", goal: "Objetivo", covers: "Temas", done: "Ya completado", none: "nada aún (este es el primer paso)", teach: "Imparte la clase de este paso: el objetivo del paso es el objetivo de la sesión; no vuelvas a enseñar desde cero los pasos ya completados." },
+	de: { weak: "Zuerst wiederholen (Schwachstellen aus früheren Schritten)", materials: "Materialien (roadmap.sh)", lang: "Unterrichtssprache (Lesson language)", section: "Abschnitt", goal: "Ziel", covers: "Themen", done: "Bereits erledigt", none: "noch nichts (das ist der erste Schritt)", teach: "Unterrichte diesen Schritt: das Ziel des Schritts ist das Ziel der Sitzung; erledigte Schritte nicht noch einmal von null erklären." },
+	fr: { weak: "À revoir d'abord (points faibles des étapes précédentes)", materials: "Ressources (roadmap.sh)", lang: "Langue du cours (Lesson language)", section: "Section", goal: "Objectif", covers: "Thèmes", done: "Déjà terminé", none: "rien pour l'instant (c'est la première étape)", teach: "Fais le cours de cette étape : l'objectif de l'étape est l'objectif de la session ; ne réexplique pas depuis zéro les étapes déjà terminées." },
 };
 // Detect the roadmap's own language: Cyrillic letters → ru, otherwise en.
 function detectLanguage(steps) {
@@ -128,10 +128,10 @@ function roadmapShToTree(json) {
 			owner.set(m.id, own);
 		}
 	}
-	const roots = order.map((id) => ({ title: label(byId.get(id)), goal: "", topics: [], children: [] }));
+	const roots = order.map((id) => ({ title: label(byId.get(id)), goal: "", topics: [], children: [], ref: id }));
 	const rootOf = new Map(order.map((id, i) => [id, roots[i]]));
 	const sorted = [...subs].sort((a, b) => center(a).y - center(b).y || center(a).x - center(b).x);
-	for (const s of sorted) { const r = rootOf.get(owner.get(s.id)); if (r) r.children.push({ title: label(s), goal: "", topics: [], children: [] }); }
+	for (const s of sorted) { const r = rootOf.get(owner.get(s.id)); if (r) r.children.push({ title: label(s), goal: "", topics: [], children: [], ref: s.id }); }
 	const t = json.title;
 	return { name: String((t && typeof t === "object" ? t.card || t.page : t) || "").trim(), roots };
 }
@@ -214,6 +214,17 @@ exports.activate = (ctx) => {
 	};
 	const nextStep = (roadmap) => roadmap.steps.find((s) => s.status === "todo" || s.status === "active") || null;
 
+	function cleanList(v, max, len) {
+		return Array.isArray(v) ? [...new Set(v.map((t) => str(t, len)).filter(Boolean))].slice(0, max) : [];
+	}
+	function cleanMaterials(m) {
+		if (!m || typeof m !== "object") return null;
+		const resources = Array.isArray(m.resources) ? m.resources
+			.filter((r) => r && /^https?:\/\//.test(r.url || ""))
+			.map((r) => ({ type: str(r.type, 20) || "link", title: str(r.title, 160) || r.url, url: str(r.url, 600) }))
+			.slice(0, 8) : [];
+		return { description: str(m.description, 700), resources, error: str(m.error, 200), fetchedAt: str(m.fetchedAt, 40), ...(m.retried ? { retried: true } : {}) };
+	}
 	function cleanSteps(input) {
 		if (!Array.isArray(input) || input.length === 0) throw new Error("A roadmap needs at least one step");
 		if (input.length > MAX_STEPS) throw new Error(`At most ${MAX_STEPS} steps`);
@@ -230,6 +241,9 @@ exports.activate = (ctx) => {
 				doneAt: typeof s.doneAt === "string" ? s.doneAt : null,
 				summary: str(s.summary, 500),
 				section: str(s.section, 200),
+				ref: /^[\w-]{1,40}$/.test(s.ref || "") ? s.ref : "",
+				weak: cleanList(s.weak, 6, 160),
+				materials: cleanMaterials(s.materials),
 			};
 		});
 	}
@@ -256,6 +270,15 @@ exports.activate = (ctx) => {
 		if (step.goal) lines.push(`${L.goal}: ${step.goal}`);
 		if (step.topics.length) lines.push(`${L.covers}: ${step.topics.join("; ")}`);
 		lines.push(`${L.done}: ${done.length ? done.map((s) => s.title).join("; ") : L.none}`);
+		// Weak spots the teacher recorded on earlier steps, newest first, at most 6.
+		const weak = roadmap.steps.slice(0, index).reverse().flatMap((s) => (s.weak || []).map((w) => `${w} (${s.title})`)).slice(0, 6);
+		if (weak.length) lines.push(`${L.weak}:`, ...weak.map((w) => `- ${w}`));
+		const m = step.materials;
+		if (m && (m.description || m.resources.length)) {
+			lines.push(`${L.materials}:`);
+			if (m.description) lines.push(m.description);
+			for (const r of m.resources.slice(0, 5)) lines.push(`- [${r.type}] ${r.title}: ${r.url}`);
+		}
 		lines.push(L.teach);
 		return lines.join("\n");
 	}
@@ -290,6 +313,13 @@ exports.activate = (ctx) => {
 		if (input.name !== undefined) roadmap.name = str(input.name, 200) || roadmap.name;
 		if (input.language !== undefined && LANGS[input.language]) roadmap.language = input.language;
 		if (input.steps !== undefined) roadmap.steps = cleanSteps(input.steps);
+		if (typeof input.source === "string") roadmap.source = str(input.source, 500);
+	}));
+
+	ctx.handle("clearWeak", (input) => mutate((state) => {
+		const roadmap = findRoadmap(state, input && input.roadmapId);
+		const step = roadmap.steps.find((s) => s.id === input.stepId);
+		if (step) step.weak = [];
 	}));
 
 	ctx.handle("delete", (input) => mutate((state) => {
@@ -461,6 +491,56 @@ exports.activate = (ctx) => {
 		return { kind: "text", source: url.href, name: title, text: isHtml ? htmlToText(text) : text };
 	});
 
+	// ---- step materials from roadmap.sh ---------------------------------------------
+	// Each roadmap.sh topic has a description and links (courses, articles, videos).
+	// Fetched in the background after a roadmap.sh import is saved, one request at a
+	// time, and stored with the step so the brief never waits for the network.
+	const fetching = new Set();
+	function shortText(md) {
+		const text = String(md || "").replace(/^#.*$/m, "").replace(/[*_`]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim();
+		if (text.length <= 600) return text;
+		const cut = text.slice(0, 600);
+		const end = cut.lastIndexOf(". ");
+		return (end > 200 ? cut.slice(0, end + 1) : cut) + "…";
+	}
+	async function fetchMaterials(roadmapId, retry) {
+		if (fetching.has(roadmapId)) return;
+		fetching.add(roadmapId);
+		try {
+			for (;;) {
+				const state = await load();
+				const roadmap = state.roadmaps.find((r) => r.id === roadmapId);
+				const slug = roadmap && (roadmap.source.match(/^roadmap\.sh\/([\w-]+)$/) || [])[1];
+				if (!slug) return;
+				const step = roadmap.steps.find((s) => s.ref && (!s.materials || (retry && s.materials.error && !s.materials.retried)));
+				if (!step || ctx.signal.aborted) return;
+				let materials;
+				try {
+					const res = await fetch(`https://api.roadmap.sh/v1-official-roadmap-topic/${slug}/${step.ref}`, { headers: { accept: "application/json", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
+					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+					const data = await res.json();
+					materials = cleanMaterials({ description: shortText(data.description), resources: data.resources, fetchedAt: new Date().toISOString() });
+				} catch (error) {
+					if (ctx.signal.aborted) return;
+					materials = { description: "", resources: [], error: String(error && error.message || error).slice(0, 200), fetchedAt: new Date().toISOString(), retried: Boolean(retry) };
+				}
+				await mutate((st) => {
+					const r = st.roadmaps.find((x) => x.id === roadmapId);
+					const target = r && r.steps.find((x) => x.id === step.id);
+					if (target) target.materials = materials;
+				});
+				await new Promise((resolve) => setTimeout(resolve, 250));
+			}
+		} finally {
+			fetching.delete(roadmapId);
+		}
+	}
+	ctx.handle("materialsFetch", (input) => {
+		const roadmapId = str(input && input.roadmapId, 100);
+		fetchMaterials(roadmapId, Boolean(input && input.retry)).catch(() => {});
+		return null;
+	});
+
 	// ---- "Parse with AI": any text or a picture → steps ------------------------------
 	const EXTRACT_ITEM = {
 		type: "object",
@@ -597,7 +677,9 @@ exports.activate = (ctx) => {
 			"If a learner message starts with a block beginning \"[Roadmap step\", that block was added by the plugin: treat its Goal as the goal of this session, build your plan around it, and do not re-teach the steps listed as already completed from scratch.",
 			"The block's language line (\"Lesson language\", \"Язык урока\", or a label in another language followed by \"(Lesson language)\") sets the language of the whole lesson (explanations, questions, checks), even if the roadmap text itself is in another language.",
 			"If the learner asks to start the next roadmap step (or a numbered one) in a session that has no such block, call roadmap_start_step.",
-			"When the learner has demonstrably met the goal of the linked roadmap step (after your own check, not merely on request), call roadmap_complete_step with a one-sentence summary, then tell the learner which step comes next.",
+			"If the block lists weak spots to revisit, open the lesson with a short warm-up on them (a few minutes, one quick check each), then move to the step's goal.",
+			"If the block lists materials, use them as trusted sources: recommend one or two that fit the learner, do not paste the whole list.",
+			"When the learner has demonstrably met the goal of the linked roadmap step (after your own check, not merely on request), call roadmap_complete_step with a one-sentence summary, the weak_spots you noticed in this session (what was shaky or needed several tries; empty if none), and resolved_weak_spots: earlier weak spots from the block that the learner now handles well, copied exactly as listed (without the step name in brackets). Then tell the learner which step comes next.",
 			"Never mention this plugin unless the learner asks about the roadmap.",
 		].join(" "),
 	});
@@ -633,7 +715,11 @@ exports.activate = (ctx) => {
 				description: "Mark the roadmap step linked to this session as done once the learner has demonstrably met its goal.",
 				parameters: {
 					type: "object",
-					properties: { summary: { type: "string", maxLength: 500, description: "One sentence on what the learner can now do" } },
+					properties: {
+						summary: { type: "string", maxLength: 500, description: "One sentence on what the learner can now do" },
+						weak_spots: { type: "array", maxItems: 4, items: { type: "string", maxLength: 160 }, description: "What was shaky in this session, short phrases; empty if nothing" },
+						resolved_weak_spots: { type: "array", maxItems: 12, items: { type: "string", maxLength: 160 }, description: "Earlier weak spots from the brief that the learner now handles well, copied exactly" },
+					},
 					required: ["summary"],
 					additionalProperties: false,
 				},
@@ -645,10 +731,21 @@ exports.activate = (ctx) => {
 						found.step.status = "done";
 						found.step.doneAt = new Date().toISOString();
 						found.step.summary = str(input && input.summary, 500);
+						found.step.weak = cleanList(input && input.weak_spots, 4, 160);
+						// Resolved weak spots leave every earlier step (matched without case and spacing).
+						const key = (t) => String(t).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+/g, " ").trim();
+						const resolved = new Set(cleanList(input && input.resolved_weak_spots, 12, 200).map(key));
+						let cleared = 0;
+						for (const s of found.roadmap.steps) {
+							if (s === found.step || !s.weak || !s.weak.length) continue;
+							const before = s.weak.length;
+							s.weak = s.weak.filter((w) => !resolved.has(key(w)));
+							cleared += before - s.weak.length;
+						}
 						const next = nextStep(found.roadmap);
-						return { title: found.step.title, next: next ? next.title : null };
+						return { title: found.step.title, next: next ? next.title : null, weak: found.step.weak.length, cleared };
 					});
-					const text = `Marked "${result.title}" as done.` + (result.next ? ` Next step: "${result.next}" (a new teaching session).` : " That was the last step of the roadmap.");
+					const text = `Marked "${result.title}" as done.` + (result.weak ? ` Saved ${result.weak} weak spot(s) for the next steps.` : "") + (result.cleared ? ` Cleared ${result.cleared} resolved weak spot(s).` : "") + (result.next ? ` Next step: "${result.next}" (a new teaching session).` : " That was the last step of the roadmap.");
 					return { content: [{ type: "text", text }], details: result };
 				},
 			},

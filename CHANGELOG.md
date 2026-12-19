@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-12-19)
+
+- Weak spots carry over: `roadmap_complete_step` takes `weak_spots` and `resolved_weak_spots`. Later step prompts open with "Revisit first", newest first; the queue shows them, with a Clear button.
+- Step materials: roadmap.sh imports keep each topic's node id; after saving, the plugin loads the topic description and links (courses, articles, videos) from api.roadmap.sh in the background and puts them in the step prompt. A toggle in the preview turns it off; failed loads can be retried.
+- Updating a roadmap keeps materials and weak spots; the JSON export keeps the source and node ids.
+
 ## 0.5.1 (2026-12-19)
 
 - No code changes. README in six languages (English, Русский, Português, Español, Deutsch, Français), banner, changelog and issue templates, so the plugin catalog shows the new README.

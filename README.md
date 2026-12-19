@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>v0.5.1</b> · MIT · LearnHarness 0.9.2+
+  <b>v0.6.0</b> · MIT · LearnHarness 0.9.2+
   <br>
   <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
 </p>
@@ -31,6 +31,8 @@ flowchart LR
 | **Review with AI** | Fits the roadmap to one Teach session per step: checkable goals, prerequisite order, split or merge to your session length. Every original step is kept, and you accept or reject the proposal |
 | **Session per step** | Start a step and open a Teach session: the step's goal, topics and completed steps go in front of your first message. Auto mode takes the next step every time |
 | **Teacher tools** | The teacher can start the next step and marks it done with a one-line summary after checking you |
+| **Weak spots carry over** | When the teacher completes a step, it records what was shaky. The next steps open with a short warm-up on those spots, and the teacher clears them once you handle them well |
+| **Step materials** | For roadmap.sh imports, each step gets the topic's description and links to courses, articles and videos; the teacher recommends one or two |
 | **Progress survives updates** | Re-import a newer version into the same roadmap: matched steps keep their status and sessions |
 | **Export** | Copy as Markdown, or download .md and .json (the JSON imports back as is) |
 | **Six languages** | Interface, step prompts and the import parser, plus a lesson language per roadmap |
@@ -77,7 +79,7 @@ reads like the roadmap.
 ## Privacy
 
 - Your roadmaps stay on your computer, in the plugin's `data/` folder.
-- A web request goes out only when you press **Load from link**, and only to that site.
+- A web request goes out only when you press **Load from link**, and only to that site. For roadmap.sh imports with step materials on, the plugin then loads each step's materials from api.roadmap.sh.
 - AI features use the models you set in Settings → Agent → Models. The plugin ships no
   models or keys of its own.
 

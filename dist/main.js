@@ -7,6 +7,7 @@
 const DICT = {};
 DICT.ru = {
 	uiLang: "Язык интерфейса",
+	matToggle: "Взять материалы к шагам с roadmap.sh (описание темы и ссылки на курсы, статьи, видео)", matStatus: (d, n) => `Материалы roadmap.sh: ${d} из ${n}`, matRetry: "Повторить загрузку", matCount: (n) => `материалы: ${n}`, weak: "Слабые места", weakClear: "Снять",
 	view: "Roadmap", open: "Открыть Roadmap", attach: "Roadmap: взять следующий шаг",
 	importTitle: "Новый roadmap", name: "Название", namePh: "Например: Cloud Computing",
 	text: "Roadmap: нумерованный список, пункты «- » или заголовки ##",
@@ -51,6 +52,7 @@ DICT.ru = {
 };
 DICT.en = {
 	uiLang: "Interface language",
+	matToggle: "Get step materials from roadmap.sh (topic description and links to courses, articles, videos)", matStatus: (d, n) => `roadmap.sh materials: ${d} of ${n}`, matRetry: "Retry loading", matCount: (n) => `materials: ${n}`, weak: "Weak spots", weakClear: "Clear",
 	view: "Roadmap", open: "Open Roadmap", attach: "Roadmap: take next step",
 	importTitle: "New roadmap", name: "Name", namePh: "e.g. Cloud Computing",
 	text: "Roadmap: a numbered list, \"- \" items or ## headings",
@@ -111,6 +113,7 @@ DICT.pt = { ...DICT.en,
 	export: "Exportar", exportCopy: "Copiar como Markdown", exportMd: "Baixar .md", exportJson: "Baixar .json", exported: "Copiado para a área de transferência.",
 	imageTooBig: "A imagem tem mais de 8 MB.",
 	uiLang: "Idioma da interface",
+	matToggle: "Trazer materiais dos passos do roadmap.sh (descrição do tema e links para cursos, artigos, vídeos)", matStatus: (d, n) => `Materiais do roadmap.sh: ${d} de ${n}`, matRetry: "Tentar de novo", matCount: (n) => `materiais: ${n}`, weak: "Pontos fracos", weakClear: "Limpar",
 	lessonLang: "Idioma das aulas", langHint: "Os prompts dos passos e as aulas usam este idioma. Padrão: o idioma do próprio roadmap.",
 	translate: (l) => `O roadmap está em outro idioma: "Revisar com IA" vai traduzir os passos para o idioma: ${l}.`,
 	langs: { ru: "Russo", en: "Inglês", pt: "Português (BR)", es: "Espanhol", de: "Alemão", fr: "Francês" },
@@ -155,6 +158,7 @@ DICT.es = { ...DICT.en,
 	export: "Exportar", exportCopy: "Copiar como Markdown", exportMd: "Descargar .md", exportJson: "Descargar .json", exported: "Copiado al portapapeles.",
 	imageTooBig: "La imagen supera los 8 MB.",
 	uiLang: "Idioma de la interfaz",
+	matToggle: "Traer materiales de los pasos desde roadmap.sh (descripción del tema y enlaces a cursos, artículos, vídeos)", matStatus: (d, n) => `Materiales de roadmap.sh: ${d} de ${n}`, matRetry: "Reintentar", matCount: (n) => `materiales: ${n}`, weak: "Puntos débiles", weakClear: "Quitar",
 	lessonLang: "Idioma de las clases", langHint: "Los prompts de los pasos y las clases usan este idioma. Por defecto: el idioma del propio roadmap.",
 	translate: (l) => `El roadmap está en otro idioma: "Revisar con IA" traducirá los pasos al idioma: ${l}.`,
 	langs: { ru: "Ruso", en: "Inglés", pt: "Portugués (BR)", es: "Español", de: "Alemán", fr: "Francés" },
@@ -199,6 +203,7 @@ DICT.de = { ...DICT.en,
 	export: "Exportieren", exportCopy: "Als Markdown kopieren", exportMd: ".md herunterladen", exportJson: ".json herunterladen", exported: "In die Zwischenablage kopiert.",
 	imageTooBig: "Das Bild ist größer als 8 MB.",
 	uiLang: "Sprache der Oberfläche",
+	matToggle: "Materialien zu den Schritten von roadmap.sh holen (Themenbeschreibung und Links zu Kursen, Artikeln, Videos)", matStatus: (d, n) => `roadmap.sh-Materialien: ${d} von ${n}`, matRetry: "Erneut laden", matCount: (n) => `Materialien: ${n}`, weak: "Schwachstellen", weakClear: "Entfernen",
 	lessonLang: "Unterrichtssprache", langHint: "Schritt-Prompts und Lektionen nutzen diese Sprache. Standard: die Sprache der Roadmap selbst.",
 	translate: (l) => `Die Roadmap ist in einer anderen Sprache: "Mit KI prüfen" übersetzt die Schritte in die Sprache: ${l}.`,
 	langs: { ru: "Russisch", en: "Englisch", pt: "Portugiesisch (BR)", es: "Spanisch", de: "Deutsch", fr: "Französisch" },
@@ -243,6 +248,7 @@ DICT.fr = { ...DICT.en,
 	export: "Exporter", exportCopy: "Copier en Markdown", exportMd: "Télécharger .md", exportJson: "Télécharger .json", exported: "Copié dans le presse-papiers.",
 	imageTooBig: "L'image dépasse 8 Mo.",
 	uiLang: "Langue de l'interface",
+	matToggle: "Récupérer les ressources des étapes sur roadmap.sh (description du thème et liens vers cours, articles, vidéos)", matStatus: (d, n) => `Ressources roadmap.sh : ${d} sur ${n}`, matRetry: "Réessayer", matCount: (n) => `ressources : ${n}`, weak: "Points faibles", weakClear: "Retirer",
 	lessonLang: "Langue des cours", langHint: "Les prompts des étapes et les cours utilisent cette langue. Par défaut : la langue de la roadmap elle-même.",
 	translate: (l) => `La roadmap est dans une autre langue : « Revoir avec l'IA » traduira les étapes dans la langue : ${l}.`,
 	langs: { ru: "Russe", en: "Anglais", pt: "Portugais (BR)", es: "Espagnol", de: "Allemand", fr: "Français" },
@@ -475,7 +481,8 @@ function parseJson(text) {
 	try { data = JSON.parse(text); } catch { return null; }
 	const steps = Array.isArray(data) ? data : data && Array.isArray(data.steps) ? data.steps : null;
 	if (!steps) return null;
-	const leaf = (s) => node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []);
+	const leaf = (s) => Object.assign(node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []), typeof s.ref === "string" && s.ref ? { ref: s.ref } : {});
+	const source = data && typeof data.source === "string" ? data.source : "";
 	const valid = steps.filter((s) => s && typeof s.title === "string");
 	// Steps carrying "section" (exported at subtopic level) regroup under their sections.
 	if (valid.some((s) => typeof s.section === "string" && s.section)) {
@@ -486,9 +493,9 @@ function parseJson(text) {
 			if (last && last._section === s.section) last.children.push(leaf(s));
 			else { const r = node(s.section, "", []); r._section = s.section; r.children.push(leaf(s)); roots.push(r); }
 		}
-		return { name: (data && data.name) || "", language: data && data.language, roots, level: "subtopics" };
+		return { name: (data && data.name) || "", language: data && data.language, roots, level: "subtopics", source };
 	}
-	return { name: (data && data.name) || "", language: data && data.language, roots: valid.map(leaf) };
+	return { name: (data && data.name) || "", language: data && data.language, roots: valid.map(leaf), source };
 }
 
 export function parseInput(text) {
@@ -506,7 +513,7 @@ export const treeDepth = (roots) => roots.length ? 1 + Math.max(0, ...roots.map(
 const allTitles = (n) => n.children.flatMap((c) => [c.title, ...c.topics, ...allTitles(c)]);
 
 export function flatten(roots, level = "sections") {
-	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)] });
+	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(n.ref ? { ref: n.ref } : {}) });
 	if (level !== "subtopics") return roots.map(asStep);
 	return roots.flatMap((r) => (r.children.length ? r.children.map((c) => {
 		// The parent section stays visible next to the step (and in the brief).
@@ -546,7 +553,8 @@ export function mergeSteps(oldSteps, newSteps) {
 		}
 		if (best && score >= 0.75) {
 			used.add(best.id);
-			return { ...s, id: best.id, status: best.status, sessionIds: best.sessionIds, doneAt: best.doneAt, summary: best.summary, _match: hasProgress(best) ? "kept-progress" : "kept" };
+			const keepMaterials = best.materials && (!s.ref || s.ref === best.ref);
+			return { ...s, id: best.id, status: best.status, sessionIds: best.sessionIds, doneAt: best.doneAt, summary: best.summary, weak: best.weak, ...(keepMaterials ? { materials: best.materials } : {}), _match: hasProgress(best) ? "kept-progress" : "kept" };
 		}
 		return { ...s, _match: "new" };
 	});
@@ -571,7 +579,7 @@ export function toMarkdown(roadmap) {
 	return lines.join("\n") + "\n";
 }
 export function toJson(roadmap) {
-	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}) })) }, null, 2);
+	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, source: roadmap.source || undefined, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}), ...(s.ref ? { ref: s.ref } : {}) })) }, null, 2);
 }
 
 // ---- small DOM helpers -----------------------------------------------------------
@@ -671,6 +679,8 @@ export function activate(ctx) {
 			// Any parsed input → preview. Updating an existing roadmap merges by title.
 			function toPreview(parsed) {
 				draft.tree = parsed.roots;
+				draft.source = parsed.source || "";
+				draft.materials = draft.source.startsWith("roadmap.sh/");
 				draft.level = parsed.level || "sections";
 				if (!draft.nameSet && parsed.name) draft.name = parsed.name;
 				draft.language = parsed.language || null;
@@ -711,7 +721,7 @@ export function activate(ctx) {
 					if (!url) return;
 					if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 					const got = await ctx.call("fetchUrl", { url });
-					if (got.kind === "tree") { if (!draft.nameSet && got.name) draft.name = got.name; toPreview({ name: got.name, roots: got.roots }); return; }
+					if (got.kind === "tree") { if (!draft.nameSet && got.name) draft.name = got.name; toPreview({ name: got.name, roots: got.roots, source: got.source }); return; }
 					draft.text = got.text; if (!draft.nameSet && got.name) draft.name = got.name;
 					const p = parseInput(got.text);
 					if (p.roots.length) toPreview(p); else { render(); info(T.roadmap, T.noStepsAi); }
@@ -794,6 +804,11 @@ export function activate(ctx) {
 					const fresh = draft.steps.filter((x) => x._match === "new").length;
 					root.append(el("p", "rmi-note", T.mergeNote(kept, fresh, draft.mergeInfo.dropped, draft.mergeInfo.preserved)));
 				}
+				if ((draft.source || "").startsWith("roadmap.sh/")) {
+					const mt = el("div", "rmi-row"); root.append(mt);
+					const tgl = el("span"); mt.append(tgl, el("span", "rmi-muted", T.matToggle));
+					widget("mountToggle", tgl, { label: T.matToggle, checked: Boolean(draft.materials), onChange: (v) => { draft.materials = v; } });
+				}
 				renderAiPanel();
 				const list = el("ol", "rmi-edit"); root.append(list);
 				draft.steps.forEach((step, i) => {
@@ -825,8 +840,11 @@ export function activate(ctx) {
 				button(s, T.save, () => guard(async () => {
 					const steps = draft.steps.filter((x) => x.title.trim());
 					if (!steps.length) { info(T.roadmap, T.noSteps); return; }
-					if (draft.roadmapId) await ctx.call("update", { roadmapId: draft.roadmapId, name: draft.name, steps, language: draft.language });
-					else await ctx.call("create", { name: draft.name || T.roadmap, steps, language: draft.language });
+					const source = draft.source || undefined;
+					let roadmapId = draft.roadmapId;
+					if (roadmapId) await ctx.call("update", { roadmapId, name: draft.name, steps, language: draft.language, ...(source ? { source } : {}) });
+					else roadmapId = (await ctx.call("create", { name: draft.name || T.roadmap, steps, language: draft.language, source: draft.source || "" })).roadmapId;
+					if (draft.materials && roadmapId) ctx.call("materialsFetch", { roadmapId }).catch(() => {});
 					draft = null; mode = null; await refresh();
 				}), { variant: "default" });
 				button(c, T.cancel, () => { mode = draft.roadmapId ? null : "import"; if (draft.roadmapId) draft = null; render(); }, { variant: "ghost" });
@@ -981,6 +999,17 @@ export function activate(ctx) {
 				}
 				if (nextIndex(r) < 0) root.append(el("p", "rmi-ok", T.allDone));
 
+				const withRef = r.steps.filter((s) => s.ref);
+				if (withRef.length && (r.source || "").startsWith("roadmap.sh/")) {
+					const got = withRef.filter((s) => s.materials && !s.materials.error).length;
+					const failed = withRef.filter((s) => s.materials && s.materials.error).length;
+					const fetched = withRef.filter((s) => s.materials).length;
+					if (fetched) {
+						const mr = el("div", "rmi-row"); root.append(mr);
+						mr.append(el("span", `rmi-muted${fetched < withRef.length ? " rmi-pulse" : ""}`, T.matStatus(got, withRef.length)));
+						if (failed && fetched === withRef.length) { const rb = el("span"); mr.append(rb); button(rb, T.matRetry, () => guard(() => ctx.call("materialsFetch", { roadmapId: r.id, retry: true })), { variant: "ghost" }); }
+					}
+				}
 				const list = el("ol", "rmi-queue"); root.append(list);
 				const next = nextIndex(r);
 				r.steps.forEach((s, i) => {
@@ -992,6 +1021,13 @@ export function activate(ctx) {
 					if (s.goal) body.append(el("div", "rmi-goal", s.goal));
 					if (s.topics.length) body.append(el("div", "rmi-topics", s.topics.join(" · ")));
 					if (s.summary) body.append(el("div", "rmi-summary", `✓ ${s.summary}`));
+					if (s.materials && s.materials.resources && s.materials.resources.length) body.append(el("div", "rmi-topics", T.matCount(s.materials.resources.length)));
+					if (s.weak && s.weak.length) {
+						const wr = el("div", "rmi-row"); body.append(wr);
+						wr.append(el("span", "rmi-warn rmi-grow", `${T.weak}: ${s.weak.join("; ")}`));
+						const cb = el("span"); wr.append(cb);
+						button(cb, T.weakClear, () => guard(() => ctx.call("clearWeak", { roadmapId: r.id, stepId: s.id })), { variant: "ghost" });
+					}
 					const actions = el("div", "rmi-row rmi-actions"); li.append(actions);
 					const add = (label, fn, variant = "ghost") => { const h = el("span"); actions.append(h); button(h, label, () => guard(fn), { variant }); };
 					if (s.status === "todo" || s.status === "active") {
