@@ -513,7 +513,7 @@ export const treeDepth = (roots) => roots.length ? 1 + Math.max(0, ...roots.map(
 const allTitles = (n) => n.children.flatMap((c) => [c.title, ...c.topics, ...allTitles(c)]);
 
 export function flatten(roots, level = "sections") {
-	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(n.ref ? { refs: [n.ref] } : {}) });
+	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(stepRefs(n).length ? { refs: stepRefs(n) } : {}) });
 	if (level !== "subtopics") return roots.map(asStep);
 	return roots.flatMap((r) => (r.children.length ? r.children.map((c) => {
 		// The parent section stays visible next to the step (and in the brief).
