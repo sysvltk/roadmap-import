@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest an improvement to Roadmap import
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like
+      description: What you are trying to learn or do, and what the plugin should do about it.
+    validations:
+      required: true

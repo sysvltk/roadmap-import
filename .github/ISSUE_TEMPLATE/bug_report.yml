@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in Roadmap import does not work
+labels: [bug]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Plugin version (Settings → Community plugins) and LearnHarness version
+      placeholder: "plugin 0.5.0, LearnHarness 0.9.2"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: Steps to reproduce. If it is about importing, paste the link or a short sample of the text.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+      description: Error text or a screenshot helps.
+    validations:
+      required: true

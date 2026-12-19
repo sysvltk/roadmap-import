@@ -1,97 +1,102 @@
-# Roadmap import (LearnHarness plugin)
+<p align="center">
+  <img src="assets/banner.png" alt="Roadmap import: one step = one Teach session" width="100%">
+</p>
 
-Paste a roadmap and get a queue of steps. Each new Teach session starts from the next
-step's goal, and the teacher marks a step done once you have met that goal.
+<p align="center">
+  <b>v0.5.0</b> · MIT · LearnHarness 0.9.2+ · English · Русский · Português · Español · Deutsch · Français
+  <br>
+  <a href="README.ru.md">Читать по-русски</a>
+</p>
 
-Related feature request: https://github.com/amosblomqvist/learnharness/issues/1588
+A [LearnHarness](https://github.com/amosblomqvist/learnharness) plugin that turns a big
+roadmap into a queue of small, checkable steps. Each new Teach session starts from the
+next step's goal, and the teacher marks the step done once you have met it.
+
+```mermaid
+flowchart LR
+  A["roadmap.sh link<br>list · table · PDF<br>book contents · picture"] --> B["Parse<br>(or Parse with AI)"]
+  B --> C["Check the steps<br>(+ Review with AI)"]
+  C --> D["Queue<br>01 · 02 · 03 …"]
+  D -->|Start| E["New Teach session<br>gets the step's goal"]
+  E -->|teacher checks you| F["Step ✓<br>next one is ready"]
+  F --> D
+```
+
+## Features
+
+| | |
+|---|---|
+| **Import from anywhere** | A roadmap.sh link, pasted lists and headings, tables (Markdown, Excel, CSV), a book's contents page, a PDF, or any text or picture through AI |
+| **Section or subtopic** | Choose what a step is: roadmap.sh/linux gives 16 sections or 87 subtopics |
+| **Review with AI** | Fits the roadmap to one Teach session per step: checkable goals, prerequisite order, split or merge to your session length. Every original step is kept, and you accept or reject the proposal |
+| **Session per step** | Start a step and open a Teach session: the step's goal, topics and completed steps go in front of your first message. Auto mode takes the next step every time |
+| **Teacher tools** | The teacher can start the next step and marks it done with a one-line summary after checking you |
+| **Progress survives updates** | Re-import a newer version into the same roadmap: matched steps keep their status and sessions |
+| **Export** | Copy as Markdown, or download .md and .json (the JSON imports back as is) |
+| **Six languages** | Interface, step prompts and the import parser, plus a lesson language per roadmap |
+
+## Quick start
+
+1. Install the plugin (below), enable it and restart LearnHarness.
+2. Sidebar → **Open Roadmap** → paste `roadmap.sh/linux` into **Link** → **Load from link** → **Save roadmap**.
+3. Press **Start** on step 1, open a new **Teach** session and send any message.
+
+The session is named after the step (`01 · Navigation Basics…`), so a folder of sessions
+reads like the roadmap.
 
 ## Install
 
-- **From the app**: Settings → Community plugins → Browse (once the plugin is listed).
-- **By hand**: download `roadmap-import-<version>.zip` from Releases and extract it into
-  `<plugins-directory>/roadmap-import/dist/` (the folder Settings → Community plugins shows).
-  Refresh, enable **Roadmap import**, restart LearnHarness. Updating: replace only `dist/`;
-  your roadmaps live in the sibling `data/` folder.
+- **From the app**: Settings → Community plugins → Browse, once the plugin is listed.
+- **By hand**: download `roadmap-import-<version>.zip` from
+  [Releases](https://github.com/sysvltk/roadmap-import/releases) and extract it into
+  `<plugins-directory>/roadmap-import/dist/` (Settings → Community plugins shows the folder).
+  Refresh, enable **Roadmap import**, restart LearnHarness.
+- **Updating by hand**: replace only `dist/`. Your roadmaps live in the sibling `data/` folder.
 
-Requires LearnHarness 0.9.2 or later.
+## Import formats
+
+| Source | What becomes a step |
+|---|---|
+| `roadmap.sh/<name>` | Each topic on the main path; its subtopics become topics, or steps at subtopic level |
+| Numbered list, `- ` items, `##` headings | Each top-level item. `Title — goal` splits the goal off; `Goal: …` sets it; `a; b; c` and `Topics: …` add topics |
+| Table (Markdown, cells from Excel or Sheets, CSV/TSV) | Each row. Headers such as Title/Goal/Topics are recognised in all six languages |
+| Book contents page | Each chapter; its sections become topics. Front matter and page numbers are dropped |
+| GitHub file link, other web page | Loaded as text, then parsed as above |
+| PDF, .md, .txt, .csv, .tsv, .json | Read locally, then parsed as above |
+| Anything else, or a picture | **Parse with AI**: a model extracts the structure (pictures use the Vision slot) |
 
 ## Languages
 
-- **Interface**: English, Русский, Português (BR), Español, Deutsch, Français. The switcher
-  sits at the top of the Roadmap view; the choice is saved. Default: the system language.
-- **Lessons**: each roadmap has its own lesson language (the same six). The step prompt is
-  written in it, and its language line (`Lesson language: …`, `Язык урока: …`, or a local
-  label followed by `(Lesson language)`) tells the teacher which language to teach in.
-- **Import** understands Goal/Topics lines, table headers and contents pages in all six
-  languages (e.g. `Objetivo:`, `Ziel:`, `Capítulo 1`, `Table des matières`).
+- **Interface**: the switcher sits at the top of the Roadmap view and the choice is saved.
+  The default is the system language.
+- **Lessons**: each roadmap has its own lesson language. The step prompt is written in it,
+  and its language line (`Lesson language: …`, or a local label followed by
+  `(Lesson language)`) tells the teacher which language to teach in. If the roadmap is in
+  another language, **Review with AI** translates the steps.
 
-## How it works
+## Privacy
 
-1. **Sidebar → Open Roadmap.** Bring the roadmap in any of these ways:
-   - **Link**: `roadmap.sh/<name>` is read from roadmap.sh's own data (sections, their
-     subtopics, the main path order). GitHub file links load the raw file; other pages
-     are reduced to text. The request goes out only when you press the button.
-   - **Paste or load a file** (.md .txt .pdf .csv .tsv .json) and press **Parse**. It reads:
-     numbered lists, `- ` items and headings at any depth; tables (Markdown pipes, cells
-     copied from Excel/Sheets, CSV with a header such as Title/Goal/Topics or Тема/Цель/Темы);
-     a book's contents page (chapters → steps, sections → topics, front matter and page
-     numbers dropped); this plugin's own JSON export.
-     - Step line: `Title — goal` (only a dash with spaces around it splits title from goal).
-     - `Goal: …` / `Цель: …` sets the goal; `a; b; c` and `Topics: …` / `Темы: …` add topics.
-   - **Parse with AI** for anything else (an article, a syllabus, a chat answer). A picture
-     of a roadmap (PNG/JPG/WEBP/GIF, under 8 MB) goes straight to it and uses the Vision
-     slot. The model extracts the structure only; Review with AI reshapes it later.
-   - **Into**: a new roadmap, or an existing one. Updating matches steps by title: matched
-     steps keep their status, sessions and summary; steps with progress that the new
-     version lacks stay; untouched old steps go. Badges show which is which.
-2. **Lesson language** (per roadmap): detected from the roadmap text (Cyrillic → Русский,
-   otherwise English), changeable in the preview and on the queue screen (ru, en, pt, es,
-   de, fr). The step prompt gets a `Lesson language: …` / `Язык урока: …` line and labels
-   in that language (ru/en); the teacher is told that line rules the whole lesson. If the
-   roadmap is in another language, **Review with AI** translates the steps.
-3. **Check the steps** (rename, edit goals, reorder, remove, add) → **Save**.
-   - **What is a step** (shown when the roadmap has two levels): Section (e.g. 16 for
-     roadmap.sh/linux, subtopics become topics) or Subtopic (87, the section is kept and
-     appears in the prompt as `Section: …`).
-   - **Review with AI** (optional): wishes + minutes per session + model slot (Strong/Cheap).
-     A background worker adapts the roadmap to "one step = one Teach session": checkable
-     goals, split/merge to fit the session length, prerequisite order, at most 3 added
-     steps, short titles. It must keep every original step (validated). The proposal shows
-     badges (unchanged / sharpened / split / merged / moved / added) and notes; **Accept**
-     replaces the draft (still editable), **Reject** keeps yours. One model run, visible in
-     Background agents; Strong via Claude Code costs nothing extra.
-4. **Start** on a step arms it and opens Home. Open a new **Teach** session and send any
-   message. The plugin puts a `[Roadmap step N/M …]` brief (goal, topics, steps already
-   done) in front of it and links the session to the step.
-   - **Copy prompt** next to Start puts the same brief on the clipboard: paste it into a
-     new Teach session, add your own wishes, send. The plugin recognises the pasted
-     `[Roadmap step N/M · Name]` header and links the session without adding it twice.
-   - Toggle **auto mode**: every new Teach session takes the next step without pressing Start.
-   - In a session that is already open: top bar → **Roadmap: take next step**.
-   - Or just ask the teacher to "start the next roadmap step": it calls `roadmap_start_step`.
-5. **Export** on the queue screen: copy as Markdown, download .md, or download .json. The
-   JSON keeps sections and imports back as is.
-6. When you have met the goal, the teacher calls `roadmap_complete_step`. The step gets ✓
-   and a one-line summary. You can also mark steps Done / Skip / Undo by hand.
+- Your roadmaps stay on your computer, in the plugin's `data/` folder.
+- A web request goes out only when you press **Load from link**, and only to that site.
+- AI features use the models you set in Settings → Agent → Models. The plugin ships no
+  models or keys of its own.
 
 ## Limits
 
-- The plugin API cannot create a native session (`app.openSession` only opens an existing
-  one), so you open the Teach session yourself. That gap is what issue #1588 asks for.
-- Context carry-over is the list of completed steps in the brief. The teacher also has its
-  own knowledge graph.
-- Teacher agent only (not the prober or practice).
-- Picture import needs a Vision model that accepts images in tool results; if it fails,
+- The plugin API cannot create a session or fill the message box, so you open the Teach
+  session yourself. A host API for that is requested in
+  [learnharness#1588](https://github.com/amosblomqvist/learnharness/issues/1588).
+- Only the Teacher agent knows about steps (not the prober or practice).
+- Picture import needs a Vision model that accepts images in tool results. If it fails,
   the error is shown and you can paste the text instead.
 
-## Files
+## Development
 
-- `dist/manifest.json`, `dist/main.js` (view, parsers, merge, export, interceptor),
-  `dist/backend.cjs` (storage, roadmap.sh converter, URL fetch, AI workers, teacher tools),
-  `dist/styles.css`.
-- Uploaded pictures: `data/uploads/`.
-- Data: `data/roadmaps.json` (format 1). Plain JS, no build step. Restart LearnHarness
-  after editing `dist/`.
+Plain JavaScript, no build step. `dist/main.js` holds the view, parsers, merge and export;
+`dist/backend.cjs` holds storage, the roadmap.sh converter, URL fetch, the AI workers and
+the teacher tools. Edit `dist/` in place and restart LearnHarness to load changes.
+
+Bug reports and ideas are welcome in [Issues](https://github.com/sysvltk/roadmap-import/issues).
 
 ## License
 
