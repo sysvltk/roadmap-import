@@ -1,0 +1,37 @@
+/* Scoped to the plugin's own mounts: shared-page CSS is not sandboxed. */
+.rmi { max-width: 860px; margin: 0 auto; padding: 20px 24px 48px; color: var(--foreground); display: flex; flex-direction: column; gap: 12px; }
+.rmi-h { font-size: 1.25rem; font-weight: 600; margin: 0; }
+.rmi-p { margin: 0; }
+.rmi-muted { color: var(--muted-foreground, var(--foreground)); opacity: .75; font-size: .875rem; margin: 0; }
+.rmi-note { font-size: .8rem; opacity: .6; margin: 8px 0 0; }
+.rmi-ok { color: #16a34a; font-weight: 600; margin: 0; }
+.rmi-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rmi-top { flex-wrap: nowrap; }
+.rmi-grow { flex: 1 1 auto; min-width: 0; }
+.rmi-field { display: flex; flex-direction: column; gap: 4px; }
+.rmi-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.rmi-fill { height: 100%; background: #16a34a; transition: width .3s; }
+.rmi-armed { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #2563eb; border-radius: 8px; background: color-mix(in srgb, #2563eb 10%, transparent); font-size: .9rem; }
+.rmi-queue, .rmi-edit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rmi-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.rmi-step.rmi-next { border-color: #2563eb; }
+.rmi-step.rmi-done, .rmi-step.rmi-skipped { opacity: .65; }
+.rmi-icon { width: 1.2em; text-align: center; font-weight: 700; line-height: 1.5; }
+.rmi-done .rmi-icon { color: #16a34a; }
+.rmi-active .rmi-icon, .rmi-next .rmi-icon { color: #2563eb; }
+.rmi-title { font-weight: 600; }
+.rmi-goal { font-size: .9rem; margin-top: 2px; }
+.rmi-topics { font-size: .8rem; opacity: .65; margin-top: 4px; }
+.rmi-summary { font-size: .8rem; color: #16a34a; margin-top: 4px; }
+.rmi-actions { flex: 0 0 auto; justify-content: flex-end; max-width: 45%; }
+.rmi-edit-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.rmi-num { font-variant-numeric: tabular-nums; opacity: .6; font-weight: 600; }
+.rmi-ai { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--border); border-radius: 8px; }
+.rmi-small { width: 220px; }
+.rmi-warn { color: #dc2626; font-size: .875rem; margin: 0; }
+.rmi-notes { margin: 0; padding-left: 1.2em; font-size: .9rem; display: flex; flex-direction: column; gap: 4px; }
+.rmi-pulse { animation: rmi-pulse 1.6s ease-in-out infinite; }
+@keyframes rmi-pulse { 50% { opacity: .45; } }
+.rmi-ch-added { border-color: #16a34a; }
+.rmi-ch-split, .rmi-ch-merged { border-color: #9333ea; }
+.rmi-langbar { margin-bottom: 4px; }

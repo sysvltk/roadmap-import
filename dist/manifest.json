@@ -1,0 +1,13 @@
+{
+	"apiVersion": 1,
+	"id": "roadmap-import",
+	"name": "Roadmap import",
+	"version": "0.5.0",
+	"minAppVersion": "0.9.2",
+	"author": "sysvltk",
+	"description": "Turn a roadmap into a queue of Teach sessions, one per step. Import from a roadmap.sh link, pasted lists, tables, a book's contents, a PDF or a picture (AI). AI review fits steps to one session each; the teacher marks steps done; progress survives updates; export to Markdown/JSON. Interface and prompts in English, Russian, Portuguese, Spanish, German and French.",
+	"icon": "route",
+	"main": "main.js",
+	"backend": "backend.cjs",
+	"styles": "styles.css"
+}
