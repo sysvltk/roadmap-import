@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (2026-12-19)
+
+- No code changes. README in six languages (English, Русский, Português, Español, Deutsch, Français), banner, changelog and issue templates, so the plugin catalog shows the new README.
+
 ## 0.5.0 (2026-12-19)
 
 First public release.

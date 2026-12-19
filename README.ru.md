@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <b>v0.5.0</b> · MIT · LearnHarness 0.9.2+ · English · Русский · Português · Español · Deutsch · Français
+  <b>v0.5.1</b> · MIT · LearnHarness 0.9.2+
   <br>
-  <a href="README.md">Read in English</a>
+  <a href="README.md">English</a> · <b>Русский</b> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
 </p>
 
 Плагин для [LearnHarness](https://github.com/amosblomqvist/learnharness): превращает большой
