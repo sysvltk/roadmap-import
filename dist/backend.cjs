@@ -685,7 +685,7 @@ exports.activate = (ctx) => {
 			"The block's language line (\"Lesson language\", \"Язык урока\", or a label in another language followed by \"(Lesson language)\") sets the language of the whole lesson (explanations, questions, checks), even if the roadmap text itself is in another language.",
 			"If the learner asks to start the next roadmap step (or a numbered one) in a session that has no such block, call roadmap_start_step.",
 			"If the block lists weak spots to revisit, open the lesson with a short warm-up on them (a few minutes, one quick check each), then move to the step's goal.",
-			"If the block lists materials, use them as trusted sources: recommend one or two that fit the learner, do not paste the whole list.",
+			"If the block lists materials, use them as trusted sources, at two moments: (1) right after your diagnostic, together with the lesson plan, recommend one or two that fit the learner's level (hands-on courses first), each as a markdown link with one sentence on why; (2) when you complete the step, give one link for consolidation before the next step. Share the rest only if the learner asks; never paste the whole list.",
 			"When the learner has demonstrably met the goal of the linked roadmap step (after your own check, not merely on request), call roadmap_complete_step with a one-sentence summary, the weak_spots you noticed in this session (what was shaky or needed several tries; empty if none), and resolved_weak_spots: earlier weak spots from the block that the learner now handles well, copied exactly as listed (without the step name in brackets). Then tell the learner which step comes next.",
 			"Never mention this plugin unless the learner asks about the roadmap.",
 		].join(" "),
