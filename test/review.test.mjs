@@ -11,7 +11,7 @@ ok(review.instructions.indexOf("11. ") > review.instructions.indexOf("10. notes"
 const rs = (title, change, from) => ({ title, goal: "Do it.", topics: [], change, from });
 const input = { count: 3, projects: [3] };
 const check = (steps) => { try { review.validateResult({ steps, notes: [] }, { input }); return null; } catch (e) { return String(e.message); } };
-const RULE = "Project step 3 must stay a single step with from [3] and change kept or moved (rule 11).";
+const RULE = "Project step 3 must stay a single step with from [3] and change kept or moved (rule 11). Translating its title and goal is allowed.";
 
 ok(check([rs("A", "kept", [1]), rs("B", "kept", [2]), rs("Proj", "kept", [3])]) === null, "project kept alone passes");
 ok(check([rs("Proj", "moved", [3]), rs("A", "kept", [1]), rs("B", "kept", [2])]) === null, "project moved alone passes");
@@ -20,6 +20,9 @@ ok(check([rs("A", "kept", [1]), rs("B", "kept", [2]), rs("P1", "split", [3]), rs
 ok(check([rs("A", "kept", [1]), rs("B", "kept", [2]), rs("Proj", "edited", [3])]) === RULE, "project edited throws rule 11");
 ok(check([rs("A", "kept", [1]), rs("B", "kept", [2]), rs("Proj", "added", [3])]) === RULE, "project with change added throws rule 11");
 ok(/Original steps 3/.test(check([rs("A", "kept", [1]), rs("B", "kept", [2])]) || ""), "a dropped project is still reported as missing");
+const translated = [rs("Проект: статистика", "moved", [3]), rs("A", "kept", [1]), rs("B", "kept", [2])];
+ok(check(translated) === null, "project with a translated title, moved, from [3] passes");
+ok(review.instructions.includes("Translating a project's title and goal into the output language (rule 8) is allowed"), "rule 11 allows translating a project");
 // without projects in the input nothing changes
 try { review.validateResult({ steps: [rs("AB", "merged", [1, 2])], notes: [] }, { input: { count: 2 } }); ok(true, "merging topics still passes without projects"); } catch (e) { ok(false, "merging topics still passes without projects: " + e.message); }
 
@@ -58,6 +61,8 @@ ok(out[0].materials && out[0].materials.length === 1, "project keeps materials")
 ok(out[1].id === "a" && out[1].status === "done" && out[1].summary === "sum" && out[1].title === "A2" && !("kind" in out[1]) && !("project" in out[1]), "edited topic keeps progress, gains no kind/project");
 ok(out[1].refs.join() === "r-a", "refs copied from the original");
 ok(out[3].id === undefined && out[3].refs === undefined, "added step is plain");
+const tr = acceptReview(original, [{ title: "Проект: статистика", goal: "Постройте.", topics: [], change: "moved", from: [3] }]);
+ok(tr[0].title === "Проект: статистика" && tr[0].kind === "project" && tr[0].project.id === "server-stats" && tr[0].id === "p1", "accepted translated project takes the new title, keeps kind/project/id");
 // a merge never carries identity
 const merged = acceptReview(original, [{ title: "AB", goal: "g", topics: [], change: "merged", from: [1, 2] }]);
 ok(merged[0].id === undefined && merged[0].refs.join() === "r-a,r-b", "merged step: no id, refs from both");

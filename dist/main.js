@@ -550,10 +550,6 @@ const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.
 export const isProject = (s) => s && s.kind === "project" && s.project && typeof s.project.id === "string";
 // The project part that travels with a step (the repository check state stays local).
 const projectOf = (s) => { if (!isProject(s)) return {}; const { check, error, retried, fetchedAt, ...project } = s.project; return { kind: "project", project }; };
-// Match new steps to old ones by title; matched steps keep id/progress. Old steps
-// with progress that the new version no longer has stay, after their old neighbour.
-// roadmap.sh node ids of a step (older data kept a single "ref").
-export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
 // Turn an accepted AI proposal into draft steps. A step that is the same step (kept, edited or
 // moved, one original) keeps its identity and progress; a project also keeps kind and project.
 export function acceptReview(original, resultSteps) {
@@ -572,7 +568,10 @@ export function acceptReview(original, resultSteps) {
 		return next;
 	});
 }
-
+// Match new steps to old ones by title; matched steps keep id/progress. Old steps
+// with progress that the new version no longer has stay, after their old neighbour.
+// roadmap.sh node ids of a step (older data kept a single "ref").
+export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
 export function mergeSteps(oldSteps, newSteps) {
 	const used = new Set();
 	const merged = newSteps.map((s) => {
