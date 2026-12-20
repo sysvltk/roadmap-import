@@ -6,6 +6,6 @@ body:
     id: idea
     attributes:
       label: What would you like
-      description: What you are trying to learn or do, and what the plugin should do about it.
+      description: What you are trying to learn or do, and how the plugin could help with it.
     validations:
       required: true
