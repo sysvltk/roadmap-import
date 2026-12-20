@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>v0.6.0</b> · MIT · LearnHarness 0.9.2+
+  <b>v0.7.0</b> · MIT · LearnHarness 0.9.2+
   <br>
   <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <b>Português</b> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a>
 </p>
@@ -67,6 +67,10 @@ lê como o próprio roadmap.
 | Link de arquivo do GitHub, outra página web | Carregado como texto e analisado como acima |
 | PDF, .md, .txt, .csv, .tsv, .json | Lidos no seu computador e analisados como acima |
 | Qualquer outra coisa, ou uma imagem | **Analisar com IA**: um modelo extrai a estrutura (imagens usam o slot Vision) |
+
+## Projetos
+
+Ao importar do roadmap.sh, você pode adicionar os projetos práticos do roadmap como passos, colocados depois dos temas a que pertencem. Cada passo de projeto traz os requisitos originais, e o professor o conduz com dicas e perguntas, nunca com a solução. Quando você diz que terminou, o professor verifica seu repositório público no GitHub pela API pública, sem token: se é público, se tem README, se liga à página do projeto e se não há e-mails pessoais nos commits. A verificação nunca mostra um e-mail que não seja noreply, só quantos commits têm um; por isso, defina um endereço noreply do GitHub antes do primeiro commit. A entrega no roadmap.sh continua manual: o plugin nunca faz login nem envia nada por você.
 
 ## Idiomas
 

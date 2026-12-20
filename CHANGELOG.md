@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (2026-12-20)
+
+- roadmap.sh projects as a step kind: importing a roadmap.sh roadmap can add its practical projects (a toggle in the preview). They are placed after the topics they follow, with the original requirements loaded in the background; failed loads can be retried from the queue.
+- A project step is guided with hints and questions, never a solution. The new teacher tool `roadmap_check_repo` checks the learner's public GitHub repository (public, README, link to the project page, commit emails) through the public API, without a token, and can read a few key files for review.
+- A project step is closed only after a green check. A commit email that is not a GitHub noreply address is reported as a count only; the address is never shown or stored.
+- The queue shows a project badge with its difficulty, the description, the repository, the last check result and the requirements loading status. Updating a roadmap, Review with AI and the JSON export keep project steps; submitting to roadmap.sh stays manual.
+
 ## 0.6.0 (2026-12-19)
 
 - Weak spots carry over: `roadmap_complete_step` takes `weak_spots` and `resolved_weak_spots`. Later step prompts open with "Revisit first", newest first; the queue shows them, with a Clear button.

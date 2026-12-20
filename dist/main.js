@@ -4,11 +4,12 @@
 // session gets the step's brief in front of it (submission interceptor).
 
 // UI strings: ru and en are complete; pt/es/de/fr fall back to en for any missing key.
-const DICT = {};
+export const DICT = {};
 DICT.ru = {
 	uiLang: "Язык интерфейса",
 	matToggle: "Взять материалы к шагам с roadmap.sh (описание темы и ссылки на курсы, статьи, видео)", matStatus: (d, n) => `Материалы roadmap.sh: ${d} из ${n}`, matRetry: "Повторить загрузку", matCount: (n) => `материалы: ${n}`, weak: "Слабые места", weakClear: "Снять",
 	projToggle: (n) => `Добавить проекты roadmap.sh (${n})`, projectsError: (m) => `Проекты не загрузились: ${m}`, projectBadge: (d) => d ? `Проект · ${d}` : "Проект",
+	projRepo: (u) => `Репозиторий: ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Проверка пройдена: ${ok} из ${n}${t ? ` · ${t}` : ""}` : `✗ Проверка не пройдена: ${ok} из ${n}, не выполнено ${n - ok}${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `Требования проектов roadmap.sh: ${d} из ${n}`,
 	view: "Roadmap", open: "Открыть Roadmap", attach: "Roadmap: взять следующий шаг",
 	importTitle: "Новый roadmap", name: "Название", namePh: "Например: Cloud Computing",
 	text: "Roadmap: нумерованный список, пункты «- » или заголовки ##",
@@ -55,6 +56,7 @@ DICT.en = {
 	uiLang: "Interface language",
 	matToggle: "Get step materials from roadmap.sh (topic description and links to courses, articles, videos)", matStatus: (d, n) => `roadmap.sh materials: ${d} of ${n}`, matRetry: "Retry loading", matCount: (n) => `materials: ${n}`, weak: "Weak spots", weakClear: "Clear",
 	projToggle: (n) => `Add roadmap.sh projects (${n})`, projectsError: (m) => `Projects could not be loaded: ${m}`, projectBadge: (d) => d ? `Project · ${d}` : "Project",
+	projRepo: (u) => `Repository: ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Check passed: ${ok} of ${n}${t ? ` · ${t}` : ""}` : `✗ Check failed: ${ok} of ${n} passed, ${n - ok} to fix${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `roadmap.sh project requirements: ${d} of ${n}`,
 	view: "Roadmap", open: "Open Roadmap", attach: "Roadmap: take next step",
 	importTitle: "New roadmap", name: "Name", namePh: "e.g. Cloud Computing",
 	text: "Roadmap: a numbered list, \"- \" items or ## headings",
@@ -117,6 +119,7 @@ DICT.pt = { ...DICT.en,
 	uiLang: "Idioma da interface",
 	matToggle: "Trazer materiais dos passos do roadmap.sh (descrição do tema e links para cursos, artigos, vídeos)", matStatus: (d, n) => `Materiais do roadmap.sh: ${d} de ${n}`, matRetry: "Tentar de novo", matCount: (n) => `materiais: ${n}`, weak: "Pontos fracos", weakClear: "Limpar",
 	projToggle: (n) => `Adicionar projetos do roadmap.sh (${n})`, projectsError: (m) => `Os projetos não foram carregados: ${m}`, projectBadge: (d) => d ? `Projeto · ${d}` : "Projeto",
+	projRepo: (u) => `Repositório: ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Verificação aprovada: ${ok} de ${n}${t ? ` · ${t}` : ""}` : `✗ Verificação reprovada: ${ok} de ${n}, ${n - ok} a corrigir${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `Requisitos dos projetos do roadmap.sh: ${d} de ${n}`,
 	lessonLang: "Idioma das aulas", langHint: "Os prompts dos passos e as aulas usam este idioma. Padrão: o idioma do próprio roadmap.",
 	translate: (l) => `O roadmap está em outro idioma: "Revisar com IA" vai traduzir os passos para o idioma: ${l}.`,
 	langs: { ru: "Russo", en: "Inglês", pt: "Português (BR)", es: "Espanhol", de: "Alemão", fr: "Francês" },
@@ -163,6 +166,7 @@ DICT.es = { ...DICT.en,
 	uiLang: "Idioma de la interfaz",
 	matToggle: "Traer materiales de los pasos desde roadmap.sh (descripción del tema y enlaces a cursos, artículos, vídeos)", matStatus: (d, n) => `Materiales de roadmap.sh: ${d} de ${n}`, matRetry: "Reintentar", matCount: (n) => `materiales: ${n}`, weak: "Puntos débiles", weakClear: "Quitar",
 	projToggle: (n) => `Añadir proyectos de roadmap.sh (${n})`, projectsError: (m) => `Los proyectos no se cargaron: ${m}`, projectBadge: (d) => d ? `Proyecto · ${d}` : "Proyecto",
+	projRepo: (u) => `Repositorio: ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Comprobación superada: ${ok} de ${n}${t ? ` · ${t}` : ""}` : `✗ Comprobación no superada: ${ok} de ${n}, ${n - ok} por corregir${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `Requisitos de los proyectos de roadmap.sh: ${d} de ${n}`,
 	lessonLang: "Idioma de las clases", langHint: "Los prompts de los pasos y las clases usan este idioma. Por defecto: el idioma del propio roadmap.",
 	translate: (l) => `El roadmap está en otro idioma: "Revisar con IA" traducirá los pasos al idioma: ${l}.`,
 	langs: { ru: "Ruso", en: "Inglés", pt: "Portugués (BR)", es: "Español", de: "Alemán", fr: "Francés" },
@@ -209,6 +213,7 @@ DICT.de = { ...DICT.en,
 	uiLang: "Sprache der Oberfläche",
 	matToggle: "Materialien zu den Schritten von roadmap.sh holen (Themenbeschreibung und Links zu Kursen, Artikeln, Videos)", matStatus: (d, n) => `roadmap.sh-Materialien: ${d} von ${n}`, matRetry: "Erneut laden", matCount: (n) => `Materialien: ${n}`, weak: "Schwachstellen", weakClear: "Entfernen",
 	projToggle: (n) => `roadmap.sh-Projekte hinzufügen (${n})`, projectsError: (m) => `Die Projekte konnten nicht geladen werden: ${m}`, projectBadge: (d) => d ? `Projekt · ${d}` : "Projekt",
+	projRepo: (u) => `Repository: ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Prüfung bestanden: ${ok} von ${n}${t ? ` · ${t}` : ""}` : `✗ Prüfung nicht bestanden: ${ok} von ${n}, ${n - ok} zu beheben${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `Anforderungen der roadmap.sh-Projekte: ${d} von ${n}`,
 	lessonLang: "Unterrichtssprache", langHint: "Schritt-Prompts und Lektionen nutzen diese Sprache. Standard: die Sprache der Roadmap selbst.",
 	translate: (l) => `Die Roadmap ist in einer anderen Sprache: "Mit KI prüfen" übersetzt die Schritte in die Sprache: ${l}.`,
 	langs: { ru: "Russisch", en: "Englisch", pt: "Portugiesisch (BR)", es: "Spanisch", de: "Deutsch", fr: "Französisch" },
@@ -255,6 +260,7 @@ DICT.fr = { ...DICT.en,
 	uiLang: "Langue de l'interface",
 	matToggle: "Récupérer les ressources des étapes sur roadmap.sh (description du thème et liens vers cours, articles, vidéos)", matStatus: (d, n) => `Ressources roadmap.sh : ${d} sur ${n}`, matRetry: "Réessayer", matCount: (n) => `ressources : ${n}`, weak: "Points faibles", weakClear: "Retirer",
 	projToggle: (n) => `Ajouter les projets de roadmap.sh (${n})`, projectsError: (m) => `Les projets n'ont pas pu être chargés : ${m}`, projectBadge: (d) => d ? `Projet · ${d}` : "Projet",
+	projRepo: (u) => `Dépôt : ${u}`, projCheck: (ok, n, t) => ok === n ? `✓ Vérification réussie : ${ok} sur ${n}${t ? ` · ${t}` : ""}` : `✗ Vérification échouée : ${ok} sur ${n}, ${n - ok} à corriger${t ? ` · ${t}` : ""}`, projStatus: (d, n) => `Exigences des projets roadmap.sh : ${d} sur ${n}`,
 	lessonLang: "Langue des cours", langHint: "Les prompts des étapes et les cours utilisent cette langue. Par défaut : la langue de la roadmap elle-même.",
 	translate: (l) => `La roadmap est dans une autre langue : « Revoir avec l'IA » traduira les étapes dans la langue : ${l}.`,
 	langs: { ru: "Russe", en: "Anglais", pt: "Portugais (BR)", es: "Espagnol", de: "Allemand", fr: "Français" },
@@ -1111,17 +1117,41 @@ export function activate(ctx) {
 						if (failed && fetched === withRef.length) { const rb = el("span"); mr.append(rb); button(rb, T.matRetry, () => guard(() => ctx.call("materialsFetch", { roadmapId: r.id, retry: true })), { variant: "ghost" }); }
 					}
 				}
+				const projects = r.steps.filter(isProject);
+				if (projects.length) {
+					const got = projects.filter((s) => s.project.requirements && !s.project.error).length;
+					const failed = projects.filter((s) => s.project.error);
+					const fetched = projects.filter((s) => s.project.requirements || s.project.error).length;
+					if (fetched) {
+						const pr = el("div", "rmi-row"); root.append(pr);
+						pr.append(el("span", `rmi-muted${fetched < projects.length ? " rmi-pulse" : ""}`, T.projStatus(got, projects.length)));
+						// The backend retries each failed project once; offer the button only while one is left.
+						if (fetched === projects.length && failed.some((s) => !s.project.retried)) { const rb = el("span"); pr.append(rb); button(rb, T.matRetry, () => guard(() => ctx.call("projectsFetch", { roadmapId: r.id, retry: true })), { variant: "ghost" }); }
+					}
+				}
 				const list = el("ol", "rmi-queue"); root.append(list);
 				const next = nextIndex(r);
 				r.steps.forEach((s, i) => {
-					const li = el("li", `rmi-step rmi-${s.status}${i === next ? " rmi-next" : ""}`); list.append(li);
+					const li = el("li", `rmi-step rmi-${s.status}${i === next ? " rmi-next" : ""}${isProject(s) ? " rmi-project" : ""}`); list.append(li);
 					const icon = { done: "✓", skipped: "–", active: "●", todo: "○" }[s.status];
 					li.append(el("span", "rmi-icon", icon));
 					const body = el("div", "rmi-grow"); li.append(body);
-					body.append(el("div", "rmi-title", `${String(i + 1).padStart(2, "0")} · ${s.title}`));
-					if (s.goal) body.append(el("div", "rmi-goal", s.goal));
+					const heading = `${String(i + 1).padStart(2, "0")} · ${s.title}`;
+					if (isProject(s)) {
+						const tr = el("div", "rmi-row"); body.append(tr);
+						tr.append(el("span", "rmi-title", heading));
+						const pb = el("span"); tr.append(pb);
+						ctx.ui.mountBadge(pb, { text: T.projectBadge(s.project.difficulty) }, { signal: renderCtl.signal });
+					} else body.append(el("div", "rmi-title", heading));
+					const about = isProject(s) ? s.project.description || s.goal : s.goal;
+					if (about) body.append(el("div", "rmi-goal", about));
 					if (s.topics.length) body.append(el("div", "rmi-topics", s.topics.join(" · ")));
 					if (s.summary) body.append(el("div", "rmi-summary", `✓ ${s.summary}`));
+					if (isProject(s) && s.project.repo) body.append(el("div", "rmi-topics rmi-repo", T.projRepo(s.project.repo)));
+					if (isProject(s) && s.project.check && s.project.check.items.length) {
+						const c = s.project.check, good = c.items.filter((x) => x.ok).length, at = new Date(c.at);
+						body.append(el("div", c.ok ? "rmi-summary" : "rmi-warn", T.projCheck(good, c.items.length, Number.isNaN(at.getTime()) ? "" : at.toLocaleString())));
+					}
 					if (s.materials && s.materials.resources && s.materials.resources.length) body.append(el("div", "rmi-topics", T.matCount(s.materials.resources.length)));
 					if (s.weak && s.weak.length) {
 						const wr = el("div", "rmi-row"); body.append(wr);

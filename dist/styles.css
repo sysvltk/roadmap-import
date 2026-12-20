@@ -15,6 +15,8 @@
 .rmi-queue, .rmi-edit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rmi-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
 .rmi-step.rmi-next { border-color: #2563eb; }
+.rmi-step.rmi-project { border-left: 3px solid #9333ea; }
+.rmi-repo { word-break: break-all; }
 .rmi-step.rmi-done, .rmi-step.rmi-skipped { opacity: .65; }
 .rmi-icon { width: 1.2em; text-align: center; font-weight: 700; line-height: 1.5; }
 .rmi-done .rmi-icon { color: #16a34a; }
