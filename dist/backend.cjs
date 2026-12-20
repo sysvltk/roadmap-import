@@ -192,22 +192,25 @@ function parseProjectPage(html) {
 	html = stripBlocks(String(html));
 	const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
 	const afterTitle = h1 ? h1.index + h1[0].length : 0;
-	const req = html.slice(afterTitle).search(/<h2[^>]*>\s*Requirements\b/i);
-	let start = afterTitle;
-	if (req >= 0) {
-		const reqAt = afterTitle + req;
-		const marks = ["Start Working", "Community Solutions", "Project Detail"].map((t) => html.lastIndexOf(t, reqAt)).filter((i) => i >= afterTitle);
-		const from = marks.length ? Math.max(...marks) : afterTitle;
-		const p = html.slice(from, reqAt).search(/<p[\s>]/);
-		start = p >= 0 ? from + p : reqAt;
-	}
-	const head = html.slice(0, start);
+	// The article ends where "Join the Community" (or the footer) begins.
 	let end = html.length;
 	for (const marker of ["Join the Community", "<footer"]) {
-		const i = html.indexOf(marker, start);
-		if (i >= 0) end = Math.min(end, marker.startsWith("<") ? i : Math.max(html.lastIndexOf("<", i), start));
+		const i = html.indexOf(marker, afterTitle);
+		if (i >= 0) end = Math.min(end, marker.startsWith("<") ? i : Math.max(html.lastIndexOf("<", i), afterTitle));
 	}
-	return { title: h1 ? cleanText(h1[1]) : "", tags: badges(head.slice(afterTitle)).tags, requirements: htmlToText(html.slice(start, end)).slice(0, 4000) };
+	// It starts at the first paragraph after the tabs/stepper. With a "Requirements"
+	// heading that is the last paragraph-opener before it; without one, after the tabs.
+	const req = html.slice(afterTitle, end).search(/<h2[^>]*>\s*Requirements\b/i);
+	const bound = req >= 0 ? afterTitle + req : end;
+	const marks = ["Start Working", "Community Solutions", "Project Detail"].map((t) => html.lastIndexOf(t, bound)).filter((i) => i >= afterTitle);
+	const from = marks.length ? Math.max(...marks) : afterTitle;
+	const p = html.slice(from, bound).search(/<p[\s>]/);
+	const start = p >= 0 ? from + p : bound;
+	// Badges sit between the title and the first paragraph.
+	const firstP = html.slice(afterTitle, end).search(/<p[\s>]/);
+	const badgeZone = html.slice(afterTitle, firstP >= 0 ? afterTitle + firstP : start);
+	const text = htmlToText(html.slice(start, end)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+	return { title: h1 ? cleanText(h1[1]) : "", tags: badges(badgeZone).tags, requirements: text.slice(0, 4000) };
 }
 exports.parseProjectPage = parseProjectPage;
 
@@ -562,7 +565,7 @@ exports.activate = (ctx) => {
 			// Projects are optional: a missing or broken page must never fail the import.
 			let projects = [], projectsError = "";
 			try { projects = parseProjectList((await get(`https://roadmap.sh/${encodeURIComponent(slug)}/projects`, "text/html")).text); }
-			catch (e) { if (!/HTTP 404$/.test(String(e && e.message))) projectsError = String((e && e.message) || e).slice(0, 200); }
+			catch (e) { if (ctx.signal.aborted) throw e; if (!/HTTP 404$/.test(String(e && e.message))) projectsError = String((e && e.message) || e).slice(0, 200); }
 			return { kind: "tree", source: `roadmap.sh/${slug}`, ...tree, projects, projectsError };
 		}
 		// GitHub file pages → raw file.
