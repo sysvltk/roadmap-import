@@ -83,7 +83,7 @@ On a roadmap.sh import you can add the roadmap's practical projects as steps, pl
 ## Privacy
 
 - Your roadmaps stay on your computer, in the plugin's `data/` folder.
-- A web request goes out only when you press **Load from link**, and only to that site. For roadmap.sh imports with step materials on, the plugin then loads each step's materials from api.roadmap.sh.
+- A web request goes out only when you press **Load from link**, and only to that site. For roadmap.sh imports with step materials on, the plugin then loads each step's materials from api.roadmap.sh. With projects on, it also loads roadmap.sh/<slug>/projects at import and, in the background, roadmap.sh/projects/<id> for each project's requirements. api.github.com and raw.githubusercontent.com are contacted only when the teacher runs the repository check (public data, no token).
 - AI features use the models you set in Settings → Agent → Models. The plugin ships no
   models or keys of its own.
 

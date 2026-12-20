@@ -70,7 +70,7 @@ sessions se lit comme la roadmap elle-même.
 
 ## Projets
 
-Lors d'un import depuis roadmap.sh, tu peux ajouter les projets pratiques du roadmap comme étapes, placées après les thèmes qu'elles suivent. Chaque étape de projet porte les exigences d'origine, et l'enseignant l'accompagne par des indices et des questions, jamais par la solution. Quand tu dis que c'est terminé, l'enseignant vérifie ton dépôt GitHub public via l'API publique, sans jeton : qu'il soit public, qu'il ait un README, qu'il renvoie vers la page du projet et que les commits ne contiennent pas d'e-mail personnel. La vérification n'affiche jamais une adresse autre que noreply, seulement le nombre de commits concernés ; définis donc une adresse noreply GitHub avant le premier commit. Le dépôt sur roadmap.sh reste manuel : le plugin ne se connecte jamais et n'envoie rien à ta place.
+Lors d'un import depuis roadmap.sh, vous pouvez ajouter les projets pratiques du roadmap comme étapes, placées après les thèmes qu'elles suivent. Chaque étape de projet porte les exigences d'origine, et l'enseignant l'accompagne par des indices et des questions, jamais par la solution. Quand vous dites que c'est terminé, l'enseignant vérifie votre dépôt GitHub public via l'API publique, sans jeton : qu'il soit public, qu'il ait un README, qu'il renvoie vers la page du projet et que les commits ne contiennent pas d'e-mail personnel. La vérification n'affiche jamais une adresse autre que noreply, seulement le nombre de commits concernés ; définissez donc une adresse noreply GitHub avant le premier commit. La soumission sur roadmap.sh reste manuelle : le plugin ne se connecte jamais et n'envoie rien à votre place.
 
 ## Langues
 
@@ -86,7 +86,7 @@ Lors d'un import depuis roadmap.sh, tu peux ajouter les projets pratiques du roa
 - Vos roadmaps restent sur votre ordinateur, dans le dossier `data/` du plugin.
 - Une requête vers internet ne part que lorsque vous cliquez sur **Charger depuis le lien**,
   et seulement vers ce site. Pour les imports roadmap.sh avec les ressources activées, le
-  plugin charge ensuite les ressources de chaque étape depuis api.roadmap.sh.
+  plugin charge ensuite les ressources de chaque étape depuis api.roadmap.sh. Avec les projets activés, il charge aussi roadmap.sh/<slug>/projects à l'import et, en arrière-plan, roadmap.sh/projects/<id> pour les exigences de chaque projet. api.github.com et raw.githubusercontent.com ne sont contactés que lorsque l'enseignant lance la vérification du dépôt (données publiques, sans jeton).
 - Les fonctions d'IA utilisent les modèles réglés dans Settings → Agent → Models. Le plugin
   n'apporte ni modèle ni clé à lui.
 

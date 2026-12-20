@@ -84,7 +84,7 @@ Beim Import von roadmap.sh kannst du die Praxisprojekte der Roadmap als Schritte
 ## Datenschutz
 
 - Deine Roadmaps bleiben auf deinem Rechner, im Ordner `data/` des Plugins.
-- Eine Anfrage ins Internet geht nur raus, wenn du **Über Link laden** drückst, und nur an diese Website. Bei roadmap.sh-Importen mit aktivierten Materialien lädt das Plugin danach die Materialien jedes Schritts von api.roadmap.sh.
+- Eine Anfrage ins Internet geht nur raus, wenn du **Über Link laden** drückst, und nur an diese Website. Bei roadmap.sh-Importen mit aktivierten Materialien lädt das Plugin danach die Materialien jedes Schritts von api.roadmap.sh. Bei aktivierten Projekten lädt es außerdem roadmap.sh/<slug>/projects beim Import und im Hintergrund roadmap.sh/projects/<id> für die Anforderungen jedes Projekts. api.github.com und raw.githubusercontent.com werden nur angefragt, wenn die Lehrkraft die Repository-Prüfung ausführt (öffentliche Daten, kein Token).
 - KI-Funktionen nutzen die Modelle aus Settings → Agent → Models. Das Plugin bringt keine
   eigenen Modelle oder Schlüssel mit.
 

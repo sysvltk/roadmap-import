@@ -83,7 +83,7 @@ Al importar desde roadmap.sh puedes añadir los proyectos prácticos del roadmap
 ## Privacidad
 
 - Tus roadmaps se quedan en tu ordenador, en la carpeta `data/` del plugin.
-- Solo sale una petición a internet cuando pulsas **Cargar desde enlace**, y solo a ese sitio. En las importaciones de roadmap.sh con materiales activados, el plugin carga después los materiales de cada paso desde api.roadmap.sh.
+- Solo sale una petición a internet cuando pulsas **Cargar desde enlace**, y solo a ese sitio. En las importaciones de roadmap.sh con materiales activados, el plugin carga después los materiales de cada paso desde api.roadmap.sh. Con los proyectos activados, también carga roadmap.sh/<slug>/projects al importar y, en segundo plano, roadmap.sh/projects/<id> para los requisitos de cada proyecto. api.github.com y raw.githubusercontent.com solo se consultan cuando el profesor ejecuta la comprobación del repositorio (datos públicos, sin token).
 - Las funciones de IA usan los modelos de Settings → Agent → Models. El plugin no trae
   modelos ni claves propios.
 
