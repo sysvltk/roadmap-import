@@ -1,0 +1,12 @@
+{
+  "title": { "card": "Linux", "page": "Linux Roadmap" },
+  "nodes": [
+    { "id": "t1", "type": "topic", "position": { "x": 0, "y": 0 }, "width": 100, "height": 40, "data": { "label": "Basics" } },
+    { "id": "t2", "type": "topic", "position": { "x": 0, "y": 200 }, "width": 100, "height": 40, "data": { "label": "Shell" } },
+    { "id": "s1", "type": "subtopic", "position": { "x": 200, "y": 0 }, "width": 100, "height": 40, "data": { "label": "Files" } }
+  ],
+  "edges": [
+    { "id": "e1", "source": "t1", "target": "t2" },
+    { "id": "e2", "source": "t1", "target": "s1" }
+  ]
+}

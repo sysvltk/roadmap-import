@@ -153,6 +153,64 @@ function htmlToText(html) {
 }
 exports.htmlToText = htmlToText;
 
+// ---- roadmap.sh: project pages --------------------------------------------------------
+const decodeEntities = (t) => t
+	.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+	.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+	.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+const cleanText = (t) => decodeEntities(t.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+const stripBlocks = (html) => html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, "");
+// Badge spans ("… tracking-wide">text</span>): the difficulty word is not a tag.
+function badges(html) {
+	const all = [...html.matchAll(/tracking-wide[^"]*">([^<]*)<\/span>/g)].map((m) => cleanText(m[1]).toLowerCase()).filter(Boolean);
+	const difficulty = all.find((b) => DIFFICULTIES.includes(b)) || "";
+	const tags = [];
+	let skipped = false;
+	for (const b of all) {
+		if (!skipped && b === difficulty) { skipped = true; continue; }
+		if (!tags.includes(b)) tags.push(b);
+	}
+	return { difficulty, tags };
+}
+const spanWith = (html, cls) => cleanText(html.match(new RegExp(`<span[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</span>`))?.[1] || "");
+
+function parseProjectList(html) {
+	const out = [], seen = new Set();
+	for (const m of stripBlocks(String(html)).matchAll(/<a\b[^>]*href="\/projects\/([a-z0-9-]+)\/?"[^>]*>([\s\S]*?)<\/a>/g)) {
+		if (seen.has(m[1])) continue;
+		seen.add(m[1]);
+		const { difficulty, tags } = badges(m[2]);
+		out.push({ id: m[1], title: spanWith(m[2], "font-medium"), description: spanWith(m[2], "text-sm"), difficulty, tags });
+	}
+	return out;
+}
+exports.parseProjectList = parseProjectList;
+
+// The article runs from the first paragraph after the tabs/stepper through the closing
+// paragraph; it ends where the "Join the Community" section (or the footer) begins.
+function parseProjectPage(html) {
+	html = stripBlocks(String(html));
+	const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+	const afterTitle = h1 ? h1.index + h1[0].length : 0;
+	const req = html.slice(afterTitle).search(/<h2[^>]*>\s*Requirements\b/i);
+	let start = afterTitle;
+	if (req >= 0) {
+		const reqAt = afterTitle + req;
+		const marks = ["Start Working", "Community Solutions", "Project Detail"].map((t) => html.lastIndexOf(t, reqAt)).filter((i) => i >= afterTitle);
+		const from = marks.length ? Math.max(...marks) : afterTitle;
+		const p = html.slice(from, reqAt).search(/<p[\s>]/);
+		start = p >= 0 ? from + p : reqAt;
+	}
+	const head = html.slice(0, start);
+	let end = html.length;
+	for (const marker of ["Join the Community", "<footer"]) {
+		const i = html.indexOf(marker, start);
+		if (i >= 0) end = Math.min(end, marker.startsWith("<") ? i : Math.max(html.lastIndexOf("<", i), start));
+	}
+	return { title: h1 ? cleanText(h1[1]) : "", tags: badges(head.slice(afterTitle)).tags, requirements: htmlToText(html.slice(start, end)).slice(0, 4000) };
+}
+exports.parseProjectPage = parseProjectPage;
+
 exports.activate = (ctx) => {
 	const file = path.join(ctx.dataDirectory, "roadmaps.json");
 	let cache = null;
@@ -501,7 +559,11 @@ exports.activate = (ctx) => {
 			try { json = JSON.parse(text); } catch { throw new Error("roadmap.sh did not return roadmap data for this link"); }
 			const tree = roadmapShToTree(json);
 			if (!tree.roots.length) throw new Error("No topics found in this roadmap.sh page");
-			return { kind: "tree", source: `roadmap.sh/${slug}`, ...tree };
+			// Projects are optional: a missing or broken page must never fail the import.
+			let projects = [], projectsError = "";
+			try { projects = parseProjectList((await get(`https://roadmap.sh/${encodeURIComponent(slug)}/projects`, "text/html")).text); }
+			catch (e) { if (!/HTTP 404$/.test(String(e && e.message))) projectsError = String((e && e.message) || e).slice(0, 200); }
+			return { kind: "tree", source: `roadmap.sh/${slug}`, ...tree, projects, projectsError };
 		}
 		// GitHub file pages → raw file.
 		let target = url.href;
