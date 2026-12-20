@@ -239,6 +239,9 @@ async function githubGet(url, signal) {
 	if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") throw new Error(RATE_LIMIT);
 	return res;
 }
+// Skip a body the server says is over 2 MB before reading it.
+const MAX_BODY = 2 * 1024 * 1024;
+const tooBig = (res) => Number(res.headers.get("content-length") || 0) > MAX_BODY;
 async function githubJson(url, signal, okStatuses) {
 	const res = await githubGet(url, signal);
 	if (okStatuses.includes(res.status)) return { status: res.status, data: null };
@@ -264,12 +267,13 @@ async function checkRepo({ owner, repo }, projectId, files, signal) {
 	result.tree = entries.map((e) => str(e.name, 200)).slice(0, 50);
 	const readme = entries.find((e) => e.name.toLowerCase() === "readme.md");
 	items.push({ key: "readme", ok: Boolean(readme), text: readme ? "Readme file found" : "Readme file not found" });
-	let linked = false;
+	let linked = false, bigReadme = false;
 	if (readme && typeof readme.download_url === "string" && readme.download_url.startsWith("https://raw.githubusercontent.com/")) {
 		const res = await githubGet(readme.download_url, signal);
-		if (res.ok) linked = new RegExp(`roadmap\\.sh/projects/${String(projectId).replace(/[^a-z0-9-]/gi, "\\$&")}(?![a-z0-9-])`, "i").test(await res.text());
+		if (tooBig(res)) bigReadme = true;
+		else if (res.ok) linked = new RegExp(`roadmap\\.sh/projects/${String(projectId).replace(/[^a-z0-9-]/gi, "\\$&")}(?![a-z0-9-])`, "i").test(await res.text());
 	}
-	items.push({ key: "link", ok: linked, text: linked ? "The readme links to the project page" : "Add the project page URL to the readme file" });
+	items.push({ key: "link", ok: linked, text: linked ? "The readme links to the project page" : bigReadme ? "The readme is larger than 2 MB and was not read" : "Add the project page URL to the readme file" });
 
 	const log = await githubJson(`${api}/commits?per_page=100`, signal, [409, 404]);
 	if (!Array.isArray(log.data)) {
@@ -286,7 +290,7 @@ async function checkRepo({ owner, repo }, projectId, files, signal) {
 		const path = typeof p === "string" ? p.trim() : "";
 		if (!path || path.includes("..") || path.startsWith("/") || path.includes("\\")) { result.files.push({ path: str(path, 200), error: "Invalid path" }); continue; }
 		const res = await githubGet(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path.split("/").map(encodeURIComponent).join("/")}`, signal);
-		result.files.push(res.ok ? { path, text: (await res.text()).slice(0, 20000) } : { path, error: res.status === 404 ? "File not found" : `HTTP ${res.status}` });
+		result.files.push(tooBig(res) ? { path, error: "File is larger than 2 MB" } : res.ok ? { path, text: (await res.text()).slice(0, 20000) } : { path, error: res.status === 404 ? "File not found" : `HTTP ${res.status}` });
 	}
 	return result;
 }
@@ -751,6 +755,7 @@ exports.activate = (ctx) => {
 				try {
 					const res = await fetch(`https://roadmap.sh/projects/${step.project.id}`, { headers: { accept: "text/html", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
 					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+					if (tooBig(res)) throw new Error("The page is larger than 2 MB");
 					fetched = { requirements: parseProjectPage(await res.text()).requirements, error: "", retried: false };
 					if (!fetched.requirements) throw new Error("No requirements found on the page");
 				} catch (error) {

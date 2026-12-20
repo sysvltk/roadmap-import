@@ -8,6 +8,7 @@ const hits = [];
 const routes = {
 	"https://roadmap.sh/projects/proj-a": (u) => { hits.push(u); return { body: page }; },
 	"https://roadmap.sh/projects/proj-b": (u) => { hits.push(u); return bState; },
+	"https://roadmap.sh/projects/xl-page": (u) => { hits.push(u); return { body: page, headers: { "content-length": String(3 * 1024 * 1024) } }; },
 	"https://roadmap.sh/projects/proj-c": (u) => { hits.push(u); return { status: 503, body: "no" }; },
 };
 const out = await boot({ routes });
@@ -76,6 +77,16 @@ ok(hits.length === m, "retried error is not requested again");
 	await h.projectsFetch({ roadmapId: made.roadmapId, retry: true });
 	await new Promise((r) => setTimeout(r, 500));
 	ok(hits.filter((u) => u.endsWith("proj-c")).length === c + 1, "C is retried once more by the next retry run");
+}
+
+// a project page over 2 MB (by content-length) is an error, not read
+{
+	const made = await h.create({ name: "R3", language: "en", source: "roadmap.sh/linux", steps: [step("Big", "project", project("xl-page"))] });
+	await h.projectsFetch({ roadmapId: made.roadmapId });
+	let got = null;
+	for (let i = 0; i < 100 && !got; i++) { await new Promise((r) => setTimeout(r, 50)); got = (await h.state()).roadmaps.find((r) => r.id === made.roadmapId).steps[0].project; if (!got.error) got = null; }
+	ok(got && /2 MB/.test(got.error) && !got.requirements, "oversized project page is marked as an error");
+	await new Promise((r) => setTimeout(r, 300));
 }
 
 // aborted plugin: handler is harmless

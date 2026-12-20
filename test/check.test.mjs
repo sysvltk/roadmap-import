@@ -76,6 +76,18 @@ ok(r.items.find((i) => i.key === "emails").ok === false && r.items.find((i) => i
 ok(r.tree.length === 0, "empty repo: empty tree");
 reset();
 
+// oversized bodies are skipped by their content-length
+const BIG = { "content-length": String(3 * 1024 * 1024) };
+world.readme = { body: "roadmap.sh/projects/server-stats", headers: BIG };
+r = await backend.checkRepo(target, "server-stats", [], new AbortController().signal);
+const bigLink = r.items.find((i) => i.key === "link");
+ok(!bigLink.ok && /2 MB/.test(bigLink.text), "readme over 2 MB is not read: link item says so");
+reset();
+world.files["huge.txt"] = { body: "x", headers: BIG };
+r = await backend.checkRepo(target, "server-stats", ["huge.txt", "server-stats.sh"], new AbortController().signal);
+ok(/2 MB/.test(r.files[0].error) && !r.files[0].text && r.files[1].text.startsWith("#!/bin/sh"), "file over 2 MB gives an error, the next file is still read");
+reset();
+
 // rate limit
 world.repo = { status: 403, body: { message: "API rate limit exceeded" }, headers: { "x-ratelimit-remaining": "0" } };
 threw = null;
