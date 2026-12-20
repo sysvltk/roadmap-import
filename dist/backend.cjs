@@ -738,13 +738,15 @@ exports.activate = (ctx) => {
 	async function fetchProjects(roadmapId, retry) {
 		if (fetchingProjects.has(roadmapId)) return;
 		fetchingProjects.add(roadmapId);
+		const tried = new Set(); // one attempt per step in a run: a fresh step that just failed keeps its one retry
 		try {
 			for (;;) {
 				const state = await load();
 				const roadmap = state.roadmaps.find((r) => r.id === roadmapId);
 				if (!roadmap) return;
-				const step = roadmap.steps.find((s) => s.kind === "project" && s.project && ((!s.project.requirements && !s.project.error) || (retry && s.project.error && !s.project.retried)));
+				const step = roadmap.steps.find((s) => s.kind === "project" && s.project && !tried.has(s.id) && ((!s.project.requirements && !s.project.error) || (retry && s.project.error && !s.project.retried)));
 				if (!step || ctx.signal.aborted) return;
+				tried.add(step.id);
 				let fetched;
 				try {
 					const res = await fetch(`https://roadmap.sh/projects/${step.project.id}`, { headers: { accept: "text/html", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
@@ -753,7 +755,7 @@ exports.activate = (ctx) => {
 					if (!fetched.requirements) throw new Error("No requirements found on the page");
 				} catch (error) {
 					if (ctx.signal.aborted) return;
-					fetched = { requirements: "", error: String(error && error.message || error).slice(0, 200) || "Fetch failed", retried: Boolean(retry) };
+					fetched = { requirements: "", error: String(error && error.message || error).slice(0, 200) || "Fetch failed", retried: Boolean(retry && step.project.error) };
 				}
 				await mutate((st) => {
 					const r = st.roadmaps.find((x) => x.id === roadmapId);

@@ -8,6 +8,7 @@ const hits = [];
 const routes = {
 	"https://roadmap.sh/projects/proj-a": (u) => { hits.push(u); return { body: page }; },
 	"https://roadmap.sh/projects/proj-b": (u) => { hits.push(u); return bState; },
+	"https://roadmap.sh/projects/proj-c": (u) => { hits.push(u); return { status: 503, body: "no" }; },
 };
 const out = await boot({ routes });
 const { h, backend } = out;
@@ -42,15 +43,40 @@ ok(!steps[2].project.error, "retry success clears the error");
 
 // retry that fails again is marked retried and not attempted a third time
 bState = { status: 503, body: "no" };
+await new Promise((r) => setTimeout(r, 500)); // the previous run's loop has ended
 await h.update({ roadmapId, steps: steps.map((s, i) => (i === 2 ? { ...s, project: { ...s.project, requirements: "", error: "", fetchedAt: "" } } : s)) });
 await h.projectsFetch({ roadmapId });
 ok(await waitFor((s) => s[2].project.error), "B errors again");
+await new Promise((r) => setTimeout(r, 500));
 await h.projectsFetch({ roadmapId, retry: true });
 ok(await waitFor((s) => s[2].project.retried), "failed retry is marked retried");
+await new Promise((r) => setTimeout(r, 500));
 const m = hits.length;
 await h.projectsFetch({ roadmapId, retry: true });
 await new Promise((r) => setTimeout(r, 400));
 ok(hits.length === m, "retried error is not requested again");
+
+// a step that was fresh when the retry run started keeps its own retry
+{
+	const made = await h.create({ name: "R2", language: "en", source: "roadmap.sh/linux", steps: [step("B", "project", project("proj-b")), step("C", "project", project("proj-c"))] });
+	const list = async () => (await h.state()).roadmaps.find((r) => r.id === made.roadmapId).steps;
+	const settle = async (cond) => { for (let i = 0; i < 100; i++) { if (cond(await list())) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+	await h.projectsFetch({ roadmapId: made.roadmapId });
+	ok(await settle((x) => x[0].project.error && x[1].project.error), "both steps fail the first fetch");
+	await new Promise((r) => setTimeout(r, 500)); // let the first run's loop end
+	const cur = await list();
+	await h.update({ roadmapId: made.roadmapId, steps: cur.map((x, i) => (i === 1 ? { ...x, project: { ...x.project, error: "", fetchedAt: "" } } : x)) });
+	await h.projectsFetch({ roadmapId: made.roadmapId, retry: true });
+	ok(await settle((x) => x[0].project.retried && x[1].project.error), "retry run: B and fresh C both fail again");
+	const after = await list();
+	ok(after[0].project.retried === true, "B had an error before the retry: marked retried");
+	ok(!after[1].project.retried, "C was fresh during the retry run: keeps its one retry");
+	await new Promise((r) => setTimeout(r, 500));
+	const c = hits.filter((u) => u.endsWith("proj-c")).length;
+	await h.projectsFetch({ roadmapId: made.roadmapId, retry: true });
+	await new Promise((r) => setTimeout(r, 500));
+	ok(hits.filter((u) => u.endsWith("proj-c")).length === c + 1, "C is retried once more by the next retry run");
+}
 
 // aborted plugin: handler is harmless
 out.ac.abort();
