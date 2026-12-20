@@ -218,6 +218,80 @@ function parseProjectPage(html) {
 exports.parseProjectPage = parseProjectPage;
 exports.LABELS = LABELS;
 
+// ---- GitHub repository check (public API, no token) -------------------------------
+// "o/r" from any common GitHub link form; null for other hosts or incomplete links.
+function githubRepoPath(url) {
+	if (typeof url !== "string") return null;
+	const m = url.trim().match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]{1,100})\/([\w.-]{1,100}?)(?:\.git)?(?:[/?#].*)?$/i);
+	if (!m || /^\.+$/.test(m[1]) || /^\.+$/.test(m[2])) return null;
+	return { owner: m[1], repo: m[2] };
+}
+exports.githubRepoPath = githubRepoPath;
+
+const RATE_LIMIT = "GitHub API rate limit reached (60 requests per hour without a token). Try again in about an hour.";
+const REPO_NOT_FOUND = "Repository not found. Make sure it exists and is public.";
+const ALLOWED_EMAIL = /(@users\.noreply\.github\.com|^noreply@github\.com)$/i;
+
+async function githubGet(url, signal) {
+	const headers = { "user-agent": "LearnHarness-roadmap-import" };
+	if (url.startsWith("https://api.github.com/")) headers.accept = "application/vnd.github+json";
+	const res = await fetch(url, { headers, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(15000)]) });
+	if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") throw new Error(RATE_LIMIT);
+	return res;
+}
+async function githubJson(url, signal, okStatuses) {
+	const res = await githubGet(url, signal);
+	if (okStatuses.includes(res.status)) return { status: res.status, data: null };
+	if (!res.ok) throw new Error(`GitHub request failed: HTTP ${res.status}`);
+	try { return { status: res.status, data: await res.json() }; } catch { throw new Error("GitHub sent an unreadable answer"); }
+}
+
+// Same checks as roadmap.sh: public repo, readme, link to the project page, no personal commit emails.
+// Commit emails are only counted: the address itself never leaves this function.
+async function checkRepo({ owner, repo }, projectId, files, signal) {
+	const api = `https://api.github.com/repos/${owner}/${repo}`;
+	const items = [];
+	const result = { ok: false, items, tree: [], files: [] };
+	const pub = await githubJson(api, signal, [404]);
+	if (pub.status === 404 || (pub.data && pub.data.private === true)) {
+		items.push({ key: "public", ok: false, text: REPO_NOT_FOUND });
+		return result;
+	}
+	items.push({ key: "public", ok: true, text: "The repository is public" });
+
+	const root = await githubJson(`${api}/contents`, signal, [404]);
+	const entries = Array.isArray(root.data) ? root.data.filter((e) => e && typeof e.name === "string") : [];
+	result.tree = entries.map((e) => str(e.name, 200)).slice(0, 50);
+	const readme = entries.find((e) => e.name.toLowerCase() === "readme.md");
+	items.push({ key: "readme", ok: Boolean(readme), text: readme ? "Readme file found" : "Readme file not found" });
+	let linked = false;
+	if (readme && typeof readme.download_url === "string" && readme.download_url.startsWith("https://raw.githubusercontent.com/")) {
+		const res = await githubGet(readme.download_url, signal);
+		if (res.ok) linked = (await res.text()).toLowerCase().includes(`roadmap.sh/projects/${String(projectId).toLowerCase()}`);
+	}
+	items.push({ key: "link", ok: linked, text: linked ? "The readme links to the project page" : "Add the project page URL to the readme file" });
+
+	const log = await githubJson(`${api}/commits?per_page=100`, signal, [409, 404]);
+	if (!Array.isArray(log.data)) {
+		items.push({ key: "emails", ok: false, text: "No commits yet" });
+	} else {
+		const bad = log.data.filter((c) => [c && c.commit && c.commit.author, c && c.commit && c.commit.committer].some((p) => p && typeof p.email === "string" && p.email && !ALLOWED_EMAIL.test(p.email.trim()))).length;
+		items.push(bad
+			? { key: "emails", ok: false, text: `${bad} commit(s) use an email that is not a GitHub noreply address. It is public in the history: rewrite the commit authors and force-push, or recreate the repository.` }
+			: { key: "emails", ok: true, text: "Commits use GitHub noreply addresses" });
+	}
+	result.ok = items.every((i) => i.ok);
+
+	for (const p of (Array.isArray(files) ? files : []).slice(0, 5)) {
+		const path = typeof p === "string" ? p.trim() : "";
+		if (!path || path.includes("..") || path.startsWith("/") || path.includes("\\")) { result.files.push({ path: str(path, 200), error: "Invalid path" }); continue; }
+		const res = await githubGet(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path.split("/").map(encodeURIComponent).join("/")}`, signal);
+		result.files.push(res.ok ? { path, text: (await res.text()).slice(0, 20000) } : { path, error: res.status === 404 ? "File not found" : `HTTP ${res.status}` });
+	}
+	return result;
+}
+exports.checkRepo = checkRepo;
+
 exports.activate = (ctx) => {
 	const file = path.join(ctx.dataDirectory, "roadmaps.json");
 	let cache = null;
@@ -901,6 +975,44 @@ exports.activate = (ctx) => {
 					});
 					const text = `Marked "${result.title}" as done.` + (result.weak ? ` Saved ${result.weak} weak spot(s) for the next steps.` : "") + (result.cleared ? ` Cleared ${result.cleared} resolved weak spot(s).` : "") + (result.next ? ` Next step: "${result.next}" (a new teaching session).` : " That was the last step of the roadmap.");
 					return { content: [{ type: "text", text }], details: result };
+				},
+			},
+			{
+				name: "roadmap_check_repo",
+				label: "Roadmap: check project repository",
+				description: "Check the learner's GitHub repository for the project step linked to this session (public, readme, link to the project page, commit emails) and optionally read some of its files. Use when the learner says the project is done.",
+				parameters: {
+					type: "object",
+					properties: {
+						repo_url: { type: "string", maxLength: 300, description: "GitHub repository link; omit to reuse the one checked before" },
+						files: { type: "array", maxItems: 5, items: { type: "string", maxLength: 200 }, description: "Repository paths to read (at most 5)" },
+					},
+					additionalProperties: false,
+				},
+				execute: async (_callId, input, signal) => {
+					if (signal.aborted || ctx.signal.aborted) throw new Error("Cancelled");
+					const found = findBySession(await load(), context.chatId);
+					if (!found) throw new Error("This session is not linked to a roadmap step.");
+					const { step } = found;
+					if (step.kind !== "project" || !step.project) throw new Error("This step is not a project.");
+					const given = str(input && input.repo_url, 300);
+					if (!given && !step.project.repo) throw new Error("Ask the learner for the repository link.");
+					const target = githubRepoPath(given || step.project.repo);
+					if (!target) throw new Error("This is not a GitHub repository link. Ask for a link like https://github.com/<owner>/<repo>.");
+					const projectId = step.project.id;
+					const result = await checkRepo(target, projectId, input && input.files, AbortSignal.any([ctx.signal, signal]));
+					const repo = `https://github.com/${target.owner}/${target.repo}`;
+					const check = { ok: result.ok, at: new Date().toISOString(), items: result.items };
+					await mutate((state) => {
+						const again = findBySession(state, context.chatId);
+						if (!again || again.step.kind !== "project" || !again.step.project || again.step.project.id !== projectId) return;
+						again.step.project.repo = repo;
+						again.step.project.check = { ok: check.ok, at: check.at, items: check.items.map((i) => ({ key: str(i.key, 40), ok: i.ok, text: str(i.text, 300) })).slice(0, 20) };
+					});
+					const lines = result.items.map((i) => `${i.ok ? "✓" : "✗"} ${i.text}`);
+					if (result.tree.length) lines.push(`Files: ${result.tree.join(", ")}`);
+					for (const f of result.files) lines.push(f.error ? `File ${f.path}: ${f.error}` : `File ${f.path}:\n\`\`\`\n${f.text}\n\`\`\``);
+					return { content: [{ type: "text", text: lines.join("\n") }], details: { repo, ok: result.ok, items: result.items, tree: result.tree, files: result.files.map((f) => ({ path: f.path, ...(f.error ? { error: f.error } : { chars: f.text.length }) })) } };
 				},
 			},
 		],
