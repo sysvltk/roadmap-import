@@ -15,6 +15,7 @@ ok(backend.parseProjectList("<html>nothing</html>").length === 0, "no cards → 
 const pg = backend.parseProjectPage(page);
 ok(pg.title === "Server Performance Stats", "page title");
 ok(JSON.stringify(pg.tags) === JSON.stringify(["linux", "bash", "shell scripting"]), "page tags without difficulty");
+ok(!pg.requirements.includes("A shell script that reports"), "requirements do not start at the header description");
 ok(pg.requirements.includes("The goal of this project"), "requirements start with the goal paragraph");
 ok(pg.requirements.includes("Top 5 processes by memory usage") && pg.requirements.includes("Stretch goal") && pg.requirements.includes("Once you have completed"), "requirements keep items, stretch goal, closing paragraph");
 ok(!pg.requirements.includes("Join the Community") && !pg.requirements.includes("Footer text") && !pg.requirements.includes("Start Working") && !pg.requirements.includes("Roadmaps"), "requirements exclude nav, stepper, community, footer");

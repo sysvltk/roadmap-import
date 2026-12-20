@@ -206,9 +206,9 @@ function parseProjectPage(html) {
 	const from = marks.length ? Math.max(...marks) : afterTitle;
 	const p = html.slice(from, bound).search(/<p[\s>]/);
 	const start = p >= 0 ? from + p : bound;
-	// Badges sit between the title and the first paragraph.
-	const firstP = html.slice(afterTitle, end).search(/<p[\s>]/);
-	const badgeZone = html.slice(afterTitle, firstP >= 0 ? afterTitle + firstP : start);
+	// Badges sit in the header, between the title (and its one-line description) and the tabs.
+	const tabAt = ["Project Detail", "Community Solutions", "Start Working"].map((t) => html.indexOf(t, afterTitle)).filter((i) => i >= 0 && i < end);
+	const badgeZone = html.slice(afterTitle, tabAt.length ? Math.min(...tabAt) : start);
 	const text = htmlToText(html.slice(start, end)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 	return { title: h1 ? cleanText(h1[1]) : "", tags: badges(badgeZone).tags, requirements: text.slice(0, 4000) };
 }
