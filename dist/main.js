@@ -672,6 +672,12 @@ export function placeForUpdate(targetSteps, newTopicSteps, projects) {
 	return placeProjects(base, projects.filter((p) => !have.has(p.project.id)));
 }
 
+// Merge a fresh import into an existing roadmap. When the projects page could not be loaded
+// (projectsUnknown), the roadmap's own projects are kept as they are instead of being dropped.
+export function mergeUpdate(targetSteps, topicSteps, projects, projectsUnknown) {
+	return mergeSteps(targetSteps, placeForUpdate(targetSteps, topicSteps, projectsUnknown ? targetSteps.filter(isProject) : projects));
+}
+
 // ---- export -------------------------------------------------------------------------
 export function toMarkdown(roadmap) {
 	const lines = [`# ${roadmap.name}`];
@@ -799,7 +805,7 @@ export function activate(ctx) {
 				const projects = draft.withProjects ? (draft.projects || []).map(projectStep) : [];
 				const target = draft.target && state.roadmaps.find((r) => r.id === draft.target);
 				if (target) {
-					const merged = mergeSteps(target.steps, placeForUpdate(target.steps, topics, projects));
+					const merged = mergeUpdate(target.steps, topics, projects, Boolean(draft.projectsError) && !(draft.projects || []).length);
 					draft.steps = merged.steps;
 					draft.roadmapId = target.id;
 					draft.mergeInfo = { dropped: merged.dropped.length, preserved: merged.preserved.length };

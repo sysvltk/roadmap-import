@@ -110,4 +110,13 @@ ok(e2e.steps.map((s) => s.id || "new").join() === "a,p1,b,new,new" && e2e.steps[
 const exp = JSON.parse(P.toJson({ name: "R", language: "en", steps: [{ ...old[1], topics: [] }] })).steps[0];
 ok(exp.kind === "project" && exp.project.repo && exp.project.requirements && !("check" in exp.project) && !("error" in exp.project) && !("retried" in exp.project) && !("fetchedAt" in exp.project), "toJson drops check/error/retried/fetchedAt, keeps repo/requirements");
 
+// projects page failed on an update: the target's projects are unknown, not removed
+{
+	const withWork = [T("a", "Alpha"), T("p1", "Proj One", { kind: "project", project: { id: "p-one", difficulty: "beginner", tags: [], description: "" } }), T("b", "Beta")];
+	const gone = P.mergeUpdate(withWork, [topic("Alpha"), topic("Beta")], [], true);
+	ok(gone.steps.map((s) => s.id).join() === "a,p1,b" && gone.dropped.length === 0, "failed projects page keeps the existing project step");
+	const off = P.mergeUpdate(withWork, [topic("Alpha"), topic("Beta")], [], false);
+	ok(off.steps.map((s) => s.id).join() === "a,b" && off.dropped.length === 1, "learner switched projects off: untouched project is dropped as before");
+}
+
 done();
