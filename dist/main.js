@@ -938,6 +938,7 @@ export function activate(ctx) {
 					if (roadmapId) await ctx.call("update", { roadmapId, name: draft.name, steps, language: draft.language, ...(source ? { source } : {}) });
 					else roadmapId = (await ctx.call("create", { name: draft.name || T.roadmap, steps, language: draft.language, source: draft.source || "" })).roadmapId;
 					if (draft.materials && roadmapId) ctx.call("materialsFetch", { roadmapId }).catch(() => {});
+					if (roadmapId && steps.some(isProject)) ctx.call("projectsFetch", { roadmapId }).catch(() => {});
 					draft = null; mode = null; await refresh();
 				}), { variant: "default" });
 				button(c, T.cancel, () => { mode = draft.roadmapId ? null : "import"; if (draft.roadmapId) draft = null; render(); }, { variant: "ghost" });

@@ -154,9 +154,12 @@ function htmlToText(html) {
 exports.htmlToText = htmlToText;
 
 // ---- roadmap.sh: project pages --------------------------------------------------------
-const decodeEntities = (t) => t
-	.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-	.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+// Numeric entities beyond U+10FFFF would make fromCodePoint throw: leave them as written.
+const entityChar = (code, raw) => (code <= 0x10FFFF ? String.fromCodePoint(code) : raw);
+const numericEntities = (t) => t
+	.replace(/&#x([0-9a-f]+);/gi, (m, n) => entityChar(parseInt(n, 16), m))
+	.replace(/&#(\d+);/g, (m, n) => entityChar(Number(n), m));
+const decodeEntities = (t) => numericEntities(t)
 	.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 const cleanText = (t) => decodeEntities(t.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
 const stripBlocks = (html) => html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, "");
@@ -209,7 +212,7 @@ function parseProjectPage(html) {
 	// Badges sit in the header, between the title (and its one-line description) and the tabs.
 	const tabAt = ["Project Detail", "Community Solutions", "Start Working"].map((t) => html.indexOf(t, afterTitle)).filter((i) => i >= 0 && i < end);
 	const badgeZone = html.slice(afterTitle, tabAt.length ? Math.min(...tabAt) : start);
-	const text = htmlToText(html.slice(start, end)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+	const text = numericEntities(htmlToText(html.slice(start, end)));
 	return { title: h1 ? cleanText(h1[1]) : "", tags: badges(badgeZone).tags, requirements: text.slice(0, 4000) };
 }
 exports.parseProjectPage = parseProjectPage;
@@ -632,6 +635,49 @@ exports.activate = (ctx) => {
 	ctx.handle("materialsFetch", (input) => {
 		const roadmapId = str(input && input.roadmapId, 100);
 		fetchMaterials(roadmapId, Boolean(input && input.retry)).catch(() => {});
+		return null;
+	});
+
+	// ---- project requirements from roadmap.sh ----------------------------------------
+	// Same shape as the materials fetch: one project page at a time, in the background,
+	// stored with the step. A failed page is tried again only on an explicit retry, once.
+	const fetchingProjects = new Set();
+	async function fetchProjects(roadmapId, retry) {
+		if (fetchingProjects.has(roadmapId)) return;
+		fetchingProjects.add(roadmapId);
+		try {
+			for (;;) {
+				const state = await load();
+				const roadmap = state.roadmaps.find((r) => r.id === roadmapId);
+				if (!roadmap) return;
+				const step = roadmap.steps.find((s) => s.kind === "project" && s.project && ((!s.project.requirements && !s.project.error) || (retry && s.project.error && !s.project.retried)));
+				if (!step || ctx.signal.aborted) return;
+				let fetched;
+				try {
+					const res = await fetch(`https://roadmap.sh/projects/${step.project.id}`, { headers: { accept: "text/html", "user-agent": "LearnHarness-roadmap-import" }, signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(15000)]) });
+					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+					fetched = { requirements: parseProjectPage(await res.text()).requirements, error: "", retried: false };
+					if (!fetched.requirements) throw new Error("No requirements found on the page");
+				} catch (error) {
+					if (ctx.signal.aborted) return;
+					fetched = { requirements: "", error: String(error && error.message || error).slice(0, 200) || "Fetch failed", retried: Boolean(retry) };
+				}
+				await mutate((st) => {
+					const r = st.roadmaps.find((x) => x.id === roadmapId);
+					const target = r && r.steps.find((x) => x.id === step.id);
+					if (!target || !target.project) return;
+					const { retried, ...rest } = target.project;
+					target.project = { ...rest, requirements: fetched.requirements, error: fetched.error, fetchedAt: new Date().toISOString(), ...(fetched.retried ? { retried: true } : {}) };
+				});
+				await new Promise((resolve) => setTimeout(resolve, 250));
+			}
+		} finally {
+			fetchingProjects.delete(roadmapId);
+		}
+	}
+	ctx.handle("projectsFetch", (input) => {
+		const roadmapId = str(input && input.roadmapId, 100);
+		fetchProjects(roadmapId, Boolean(input && input.retry)).catch(() => {});
 		return null;
 	});
 
