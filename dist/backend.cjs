@@ -267,7 +267,7 @@ async function checkRepo({ owner, repo }, projectId, files, signal) {
 	let linked = false;
 	if (readme && typeof readme.download_url === "string" && readme.download_url.startsWith("https://raw.githubusercontent.com/")) {
 		const res = await githubGet(readme.download_url, signal);
-		if (res.ok) linked = (await res.text()).toLowerCase().includes(`roadmap.sh/projects/${String(projectId).toLowerCase()}`);
+		if (res.ok) linked = new RegExp(`roadmap\\.sh/projects/${String(projectId).replace(/[^a-z0-9-]/gi, "\\$&")}(?![a-z0-9-])`, "i").test(await res.text());
 	}
 	items.push({ key: "link", ok: linked, text: linked ? "The readme links to the project page" : "Add the project page URL to the readme file" });
 
@@ -956,6 +956,8 @@ exports.activate = (ctx) => {
 					const result = await mutate((state) => {
 						const found = findBySession(state, context.chatId);
 						if (!found) throw new Error("This session is not linked to a roadmap step.");
+						const project = found.step.kind === "project" ? found.step.project : null;
+						if (project && !(project.check && project.check.ok === true)) throw new Error("Run roadmap_check_repo first: the project's repository has not passed the check.");
 						found.step.status = "done";
 						found.step.doneAt = new Date().toISOString();
 						found.step.summary = str(input && input.summary, 500);
@@ -971,9 +973,9 @@ exports.activate = (ctx) => {
 							cleared += before - s.weak.length;
 						}
 						const next = nextStep(found.roadmap);
-						return { title: found.step.title, next: next ? next.title : null, weak: found.step.weak.length, cleared };
+						return { title: found.step.title, next: next ? next.title : null, weak: found.step.weak.length, cleared, projectId: project ? project.id : null };
 					});
-					const text = `Marked "${result.title}" as done.` + (result.weak ? ` Saved ${result.weak} weak spot(s) for the next steps.` : "") + (result.cleared ? ` Cleared ${result.cleared} resolved weak spot(s).` : "") + (result.next ? ` Next step: "${result.next}" (a new teaching session).` : " That was the last step of the roadmap.");
+					const text = `Marked "${result.title}" as done.` + (result.weak ? ` Saved ${result.weak} weak spot(s) for the next steps.` : "") + (result.cleared ? ` Cleared ${result.cleared} resolved weak spot(s).` : "") + (result.next ? ` Next step: "${result.next}" (a new teaching session).` : " That was the last step of the roadmap.") + (result.projectId ? ` Hand it in on roadmap.sh: https://roadmap.sh/projects/${result.projectId} (Submit Solution). Community solutions: https://roadmap.sh/projects/${result.projectId}/solutions` : "");
 					return { content: [{ type: "text", text }], details: result };
 				},
 			},
@@ -1011,7 +1013,11 @@ exports.activate = (ctx) => {
 					});
 					const lines = result.items.map((i) => `${i.ok ? "✓" : "✗"} ${i.text}`);
 					if (result.tree.length) lines.push(`Files: ${result.tree.join(", ")}`);
-					for (const f of result.files) lines.push(f.error ? `File ${f.path}: ${f.error}` : `File ${f.path}:\n\`\`\`\n${f.text}\n\`\`\``);
+					for (const f of result.files) {
+						if (f.error) { lines.push(`File ${f.path}: ${f.error}`); continue; }
+						const fence = "`".repeat(Math.max(3, ...(f.text.match(/`+/g) || []).map((x) => x.length + 1)));
+						lines.push(`File ${f.path}:\n${fence}\n${f.text}\n${fence}`);
+					}
 					return { content: [{ type: "text", text: lines.join("\n") }], details: { repo, ok: result.ok, items: result.items, tree: result.tree, files: result.files.map((f) => ({ path: f.path, ...(f.error ? { error: f.error } : { chars: f.text.length }) })) } };
 				},
 			},

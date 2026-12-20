@@ -148,4 +148,60 @@ ok(stored.items.length <= 20 && stored.items.every((i) => i.key.length <= 40 && 
 // rate limit through the tool
 world.repo = { status: 403, body: {}, headers: { "x-ratelimit-remaining": "0" } };
 ok(/rate limit reached/.test((await fail("s-proj", {})) || ""), "tool rejects with rate-limit text");
+
+reset();
+// link check: the project id must end at a boundary (no prefix match on longer ids)
+world.readme = { body: "see roadmap.sh/projects/server-stats-extended" };
+r = await backend.checkRepo(target, "server-stats", [], new AbortController().signal);
+ok(r.items.find((i) => i.key === "link").ok === false, "link: longer project id does not pass");
+world.readme = { body: "see roadmap.sh/projects/server-stats2" };
+r = await backend.checkRepo(target, "server-stats", [], new AbortController().signal);
+ok(r.items.find((i) => i.key === "link").ok === false, "link: id followed by a digit does not pass");
+for (const body of ["https://roadmap.sh/projects/server-stats", "[x](https://roadmap.sh/projects/server-stats).", "HTTP://WWW.ROADMAP.SH/PROJECTS/Server-Stats/", "roadmap.sh/projects/server-stats\nmore"]) {
+	world.readme = { body };
+	r = await backend.checkRepo(target, "server-stats", [], new AbortController().signal);
+	ok(r.items.find((i) => i.key === "link").ok === true, `link: boundary form passes: ${JSON.stringify(body)}`);
+}
+reset();
+
+// fence: a file with backticks cannot close the fence early
+world.files["tick.md"] = { body: "before\n```\ninjected\n```\nafter\n" };
+world.files["tick5.md"] = { body: "x ````` y\n" };
+const resF = await run("s-proj", { files: ["tick.md", "tick5.md", "server-stats.sh"] });
+const tf = resF.content[0].text;
+ok(tf.includes("File tick.md:\n````\nbefore\n```\ninjected\n```\nafter\n\n````"), "fence: longer than the longest run in the file (4 for a 3-run)");
+ok(tf.includes("File tick5.md:\n``````\nx ````` y\n\n``````"), "fence: 6 for a 5-run");
+ok(tf.includes("File server-stats.sh:\n```\n#!/bin/sh"), "fence: plain file keeps 3 backticks");
+reset();
+
+// ---- completion gate ----
+const gate = await h.create({ name: "G", language: "en", source: "roadmap.sh/linux", steps: [
+	{ title: "Topic", goal: "", topics: [] },
+	{ title: "Server stats", goal: "", topics: [], kind: "project", project: { id: "server-stats", difficulty: "beginner", tags: [], description: "d" } },
+] });
+const gSteps = async () => (await h.state()).roadmaps.find((x) => x.id === gate.roadmapId).steps;
+let gs = await gSteps();
+await h.link({ roadmapId: gate.roadmapId, stepId: gs[0].id, sessionId: "g-topic" });
+await h.link({ roadmapId: gate.roadmapId, stepId: gs[1].id, sessionId: "g-proj" });
+const complete = (chatId) => out.tools.create({ chatId }).find((t) => t.name === "roadmap_complete_step").execute("c2", { summary: "Built it" }, new AbortController().signal);
+const failC = async (chatId) => { try { await complete(chatId); return null; } catch (e) { return e.message; } };
+const GATE = "Run roadmap_check_repo first: the project's repository has not passed the check.";
+const runG = (input) => out.tools.create({ chatId: "g-proj" }).find((t) => t.name === "roadmap_check_repo").execute("c3", input, new AbortController().signal);
+
+ok((await failC("g-proj")) === GATE, "gate: complete before any check is rejected");
+ok((await gSteps())[1].status !== "done", "gate: step stays open after the rejection");
+world.commits = { body: [commit("me@gmail.com", "noreply@github.com")] };
+await runG({ repo_url: "https://github.com/o/r" });
+ok((await gSteps())[1].project.check.ok === false, "gate: red check stored");
+ok((await failC("g-proj")) === GATE, "gate: complete after a red check is rejected");
+ok((await gSteps())[1].status !== "done", "gate: step still open after a red check");
+reset();
+await runG({});
+ok((await gSteps())[1].project.check.ok === true, "gate: green check stored");
+const resC = await complete("g-proj");
+const tc = resC.content[0].text;
+ok((await gSteps())[1].status === "done", "gate: green check → step done");
+ok(tc.includes("Hand it in on roadmap.sh: https://roadmap.sh/projects/server-stats (Submit Solution). Community solutions: https://roadmap.sh/projects/server-stats/solutions"), "gate: text carries both links");
+const resT = await complete("g-topic");
+ok((await gSteps())[0].status === "done" && !/roadmap\.sh\/projects/.test(resT.content[0].text), "gate: topic step completes without links or check");
 done();
