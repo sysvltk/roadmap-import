@@ -2,3 +2,5 @@ data/
 release/
 examples/
 *.zip
+.claude/
+.superpowers/
