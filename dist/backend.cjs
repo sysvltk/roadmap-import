@@ -604,6 +604,7 @@ exports.activate = (ctx) => {
 			"8. Follow the learner's wishes. Write titles, goals, topics and notes in the output language named in the prompt, translating the roadmap if it is written in another language; keep commands, code and established technical terms as they are.",
 			"9. change: kept = unchanged; edited = title/goal/topics improved; split = one of several steps made from one original; merged = made from several originals; moved = reordered (possibly also edited); added = new.",
 			"10. notes: 3-8 short points on the most important changes and why, in the output language.",
+			"11. Steps marked \"project\": true are practical projects. Never split, merge or edit them; you may only move one (change \"moved\", or \"kept\") so that it comes right after the step that teaches the skills it needs. Each must appear as its own result step with from = [its number].",
 			"Finish by calling submit_result with {steps, notes}; plain text is not a result.",
 		].join("\n"),
 		resultSchema: {
@@ -624,6 +625,11 @@ exports.activate = (ctx) => {
 			if (missing.length) throw new Error(`Original steps ${missing.join(", ")} appear in no step's "from". Keep their content (rule 5) and resubmit.`);
 			const outOfRange = [...covered].filter((n) => n > count);
 			if (outOfRange.length) throw new Error(`"from" refers to steps ${outOfRange.join(", ")}, but the roadmap has only ${count}. Use 1-based original numbers.`);
+			// Projects are whole: one result step each, from just [n], only kept or moved.
+			for (const n of (context.input && context.input.projects) || []) {
+				const using = result.steps.filter((s) => s.from.includes(n));
+				if (using.length !== 1 || using[0].from.length !== 1 || !["kept", "moved"].includes(using[0].change)) throw new Error(`Project step ${n} must stay a single step with from [${n}] and change kept or moved (rule 11).`);
+			}
 			const numbered = result.steps.filter((s) => /^\s*\d+\s*[.)·:-]/.test(s.title)).map((s) => s.title);
 			if (numbered.length) throw new Error(`Remove numbering from titles (rule 6): ${numbered.slice(0, 3).join("; ")}`);
 		},
@@ -868,7 +874,8 @@ exports.activate = (ctx) => {
 		const catalog = await ctx.inference.catalog();
 		const slot = catalog.slots && catalog.slots[slotName];
 		if (!slot) throw new Error(`The ${slotName} model slot is not configured (Settings → Agent → Models).`);
-		const roadmap = steps.map((s, i) => ({ n: i + 1, title: s.title, goal: s.goal || null, topics: s.topics }));
+		const roadmap = steps.map((s, i) => ({ n: i + 1, title: s.title, goal: s.goal || null, topics: s.topics, ...(s.kind === "project" ? { project: true } : {}) }));
+		const projects = steps.flatMap((s, i) => (s.kind === "project" ? [i + 1] : []));
 		const prompt = [
 			`Roadmap name: ${str(input.name, 200) || "(none)"}`,
 			`Session length: about ${minutes} minutes of tutoring per step.`,
@@ -879,7 +886,7 @@ exports.activate = (ctx) => {
 		].join("\n");
 		const task = ctx.workers.start("review-roadmap", {
 			requestId: id(),
-			input: { count: steps.length },
+			input: { count: steps.length, projects },
 			prompt,
 			model: { ...slot.model, ...(slot.thinkingLevel ? { thinkingLevel: slot.thinkingLevel } : {}) },
 			purpose: "user", // started by the learner's click

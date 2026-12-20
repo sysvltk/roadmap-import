@@ -32,7 +32,7 @@ export async function boot({ routes } = {}) {
 	const P = await import(pathToFileURL(path.join(dist, "main.js")).href);
 	const backend = createRequire(import.meta.url)(path.join(dist, "backend.cjs"));
 	const h = {}; const workers = {}; const ac = new AbortController();
-	const out = { h, tools: undefined, instr: "", ac, P, backend, workers, changes: 0 };
+	const out = { h, tools: undefined, instr: "", ac, P, backend, workers, started: [], changes: 0 };
 	backend.activate({
 		dataDirectory: fs.mkdtempSync(path.join(os.tmpdir(), "rmi-test-")),
 		signal: ac.signal,
@@ -40,8 +40,8 @@ export async function boot({ routes } = {}) {
 		events: { emit: () => { out.changes++; } },
 		registerInstructions: (x) => { out.instr = x.text; },
 		registerTools: (x) => { out.tools = x; },
-		workers: { register: (def) => { workers[def.id] = def; } },
-		inference: {},
+		workers: { register: (def) => { workers[def.id] = def; }, start: (id, opts) => { out.started.push({ id, ...opts }); return { id: `task-${out.started.length}` }; }, wait: () => new Promise(() => {}) },
+		inference: { catalog: async () => ({ slots: { strong: { model: { provider: "test", id: "strong" } } } }) },
 	});
 	return out;
 }

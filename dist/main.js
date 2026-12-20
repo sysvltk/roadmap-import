@@ -554,6 +554,24 @@ const projectOf = (s) => { if (!isProject(s)) return {}; const { check, error, r
 // with progress that the new version no longer has stay, after their old neighbour.
 // roadmap.sh node ids of a step (older data kept a single "ref").
 export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
+// Turn an accepted AI proposal into draft steps. A step that is the same step (kept, edited or
+// moved, one original) keeps its identity and progress; a project also keeps kind and project.
+export function acceptReview(original, resultSteps) {
+	const used = new Set();
+	return resultSteps.map((s) => {
+		const next = { title: s.title, goal: s.goal, topics: s.topics };
+		// roadmap.sh topics of every original step this one comes from: the step
+		// keeps its materials even after a split, merge or translation.
+		const refs = [...new Set(s.from.flatMap((i) => stepRefs(original[i - 1])))].slice(0, 6);
+		if (refs.length) next.refs = refs;
+		const src = s.from.length === 1 && ["kept", "edited", "moved"].includes(s.change) ? original[s.from[0] - 1] : null;
+		if (src && src.id && !used.has(src.id)) {
+			used.add(src.id);
+			Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary, weak: src.weak, ...(src.materials ? { materials: src.materials } : {}), ...(isProject(src) ? { kind: src.kind, project: src.project } : {}) });
+		}
+		return next;
+	});
+}
 
 export function mergeSteps(oldSteps, newSteps) {
 	const used = new Set();
@@ -1005,21 +1023,7 @@ export function activate(ctx) {
 				const row = el("div", "rmi-row"); root.append(row);
 				const a = el("span"), r = el("span"); row.append(a, r);
 				button(a, T.accept, () => {
-					// Keep identity/progress for steps that are the same step, only edited or moved.
-					const used = new Set();
-					draft.steps = result.steps.map((s) => {
-						const next = { title: s.title, goal: s.goal, topics: s.topics };
-						// roadmap.sh topics of every original step this one comes from: the step
-						// keeps its materials even after a split, merge or translation.
-						const refs = [...new Set(s.from.flatMap((i) => stepRefs(original[i - 1])))].slice(0, 6);
-						if (refs.length) next.refs = refs;
-						const src = s.from.length === 1 && ["kept", "edited", "moved"].includes(s.change) ? original[s.from[0] - 1] : null;
-						if (src && src.id && !used.has(src.id)) {
-							used.add(src.id);
-							Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary, weak: src.weak, ...(src.materials ? { materials: src.materials } : {}) });
-						}
-						return next;
-					});
+					draft.steps = acceptReview(original, result.steps);
 					draft.review = null; render();
 				}, { variant: "default" });
 				button(r, T.reject, () => { draft.review = null; render(); }, { variant: "ghost" });
