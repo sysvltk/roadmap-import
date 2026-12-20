@@ -8,6 +8,7 @@ const DICT = {};
 DICT.ru = {
 	uiLang: "Язык интерфейса",
 	matToggle: "Взять материалы к шагам с roadmap.sh (описание темы и ссылки на курсы, статьи, видео)", matStatus: (d, n) => `Материалы roadmap.sh: ${d} из ${n}`, matRetry: "Повторить загрузку", matCount: (n) => `материалы: ${n}`, weak: "Слабые места", weakClear: "Снять",
+	projToggle: (n) => `Добавить проекты roadmap.sh (${n})`, projectsError: (m) => `Проекты не загрузились: ${m}`, projectBadge: (d) => d ? `Проект · ${d}` : "Проект",
 	view: "Roadmap", open: "Открыть Roadmap", attach: "Roadmap: взять следующий шаг",
 	importTitle: "Новый roadmap", name: "Название", namePh: "Например: Cloud Computing",
 	text: "Roadmap: нумерованный список, пункты «- » или заголовки ##",
@@ -53,6 +54,7 @@ DICT.ru = {
 DICT.en = {
 	uiLang: "Interface language",
 	matToggle: "Get step materials from roadmap.sh (topic description and links to courses, articles, videos)", matStatus: (d, n) => `roadmap.sh materials: ${d} of ${n}`, matRetry: "Retry loading", matCount: (n) => `materials: ${n}`, weak: "Weak spots", weakClear: "Clear",
+	projToggle: (n) => `Add roadmap.sh projects (${n})`, projectsError: (m) => `Projects could not be loaded: ${m}`, projectBadge: (d) => d ? `Project · ${d}` : "Project",
 	view: "Roadmap", open: "Open Roadmap", attach: "Roadmap: take next step",
 	importTitle: "New roadmap", name: "Name", namePh: "e.g. Cloud Computing",
 	text: "Roadmap: a numbered list, \"- \" items or ## headings",
@@ -114,6 +116,7 @@ DICT.pt = { ...DICT.en,
 	imageTooBig: "A imagem tem mais de 8 MB.",
 	uiLang: "Idioma da interface",
 	matToggle: "Trazer materiais dos passos do roadmap.sh (descrição do tema e links para cursos, artigos, vídeos)", matStatus: (d, n) => `Materiais do roadmap.sh: ${d} de ${n}`, matRetry: "Tentar de novo", matCount: (n) => `materiais: ${n}`, weak: "Pontos fracos", weakClear: "Limpar",
+	projToggle: (n) => `Adicionar projetos do roadmap.sh (${n})`, projectsError: (m) => `Os projetos não foram carregados: ${m}`, projectBadge: (d) => d ? `Projeto · ${d}` : "Projeto",
 	lessonLang: "Idioma das aulas", langHint: "Os prompts dos passos e as aulas usam este idioma. Padrão: o idioma do próprio roadmap.",
 	translate: (l) => `O roadmap está em outro idioma: "Revisar com IA" vai traduzir os passos para o idioma: ${l}.`,
 	langs: { ru: "Russo", en: "Inglês", pt: "Português (BR)", es: "Espanhol", de: "Alemão", fr: "Francês" },
@@ -159,6 +162,7 @@ DICT.es = { ...DICT.en,
 	imageTooBig: "La imagen supera los 8 MB.",
 	uiLang: "Idioma de la interfaz",
 	matToggle: "Traer materiales de los pasos desde roadmap.sh (descripción del tema y enlaces a cursos, artículos, vídeos)", matStatus: (d, n) => `Materiales de roadmap.sh: ${d} de ${n}`, matRetry: "Reintentar", matCount: (n) => `materiales: ${n}`, weak: "Puntos débiles", weakClear: "Quitar",
+	projToggle: (n) => `Añadir proyectos de roadmap.sh (${n})`, projectsError: (m) => `Los proyectos no se cargaron: ${m}`, projectBadge: (d) => d ? `Proyecto · ${d}` : "Proyecto",
 	lessonLang: "Idioma de las clases", langHint: "Los prompts de los pasos y las clases usan este idioma. Por defecto: el idioma del propio roadmap.",
 	translate: (l) => `El roadmap está en otro idioma: "Revisar con IA" traducirá los pasos al idioma: ${l}.`,
 	langs: { ru: "Ruso", en: "Inglés", pt: "Portugués (BR)", es: "Español", de: "Alemán", fr: "Francés" },
@@ -204,6 +208,7 @@ DICT.de = { ...DICT.en,
 	imageTooBig: "Das Bild ist größer als 8 MB.",
 	uiLang: "Sprache der Oberfläche",
 	matToggle: "Materialien zu den Schritten von roadmap.sh holen (Themenbeschreibung und Links zu Kursen, Artikeln, Videos)", matStatus: (d, n) => `roadmap.sh-Materialien: ${d} von ${n}`, matRetry: "Erneut laden", matCount: (n) => `Materialien: ${n}`, weak: "Schwachstellen", weakClear: "Entfernen",
+	projToggle: (n) => `roadmap.sh-Projekte hinzufügen (${n})`, projectsError: (m) => `Die Projekte konnten nicht geladen werden: ${m}`, projectBadge: (d) => d ? `Projekt · ${d}` : "Projekt",
 	lessonLang: "Unterrichtssprache", langHint: "Schritt-Prompts und Lektionen nutzen diese Sprache. Standard: die Sprache der Roadmap selbst.",
 	translate: (l) => `Die Roadmap ist in einer anderen Sprache: "Mit KI prüfen" übersetzt die Schritte in die Sprache: ${l}.`,
 	langs: { ru: "Russisch", en: "Englisch", pt: "Portugiesisch (BR)", es: "Spanisch", de: "Deutsch", fr: "Französisch" },
@@ -249,6 +254,7 @@ DICT.fr = { ...DICT.en,
 	imageTooBig: "L'image dépasse 8 Mo.",
 	uiLang: "Langue de l'interface",
 	matToggle: "Récupérer les ressources des étapes sur roadmap.sh (description du thème et liens vers cours, articles, vidéos)", matStatus: (d, n) => `Ressources roadmap.sh : ${d} sur ${n}`, matRetry: "Réessayer", matCount: (n) => `ressources : ${n}`, weak: "Points faibles", weakClear: "Retirer",
+	projToggle: (n) => `Ajouter les projets de roadmap.sh (${n})`, projectsError: (m) => `Les projets n'ont pas pu être chargés: ${m}`, projectBadge: (d) => d ? `Projet · ${d}` : "Projet",
 	lessonLang: "Langue des cours", langHint: "Les prompts des étapes et les cours utilisent cette langue. Par défaut : la langue de la roadmap elle-même.",
 	translate: (l) => `La roadmap est dans une autre langue : « Revoir avec l'IA » traduira les étapes dans la langue : ${l}.`,
 	langs: { ru: "Russe", en: "Anglais", pt: "Portugais (BR)", es: "Espagnol", de: "Allemand", fr: "Français" },
@@ -539,22 +545,31 @@ function dice(a, b) {
 }
 const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.length) || s.summary;
 
+// A step that stands for a roadmap.sh project rather than a topic.
+export const isProject = (s) => s && s.kind === "project" && s.project && typeof s.project.id === "string";
+// The project part that travels with a step (the repository check state stays local).
+const projectOf = (s) => { if (!isProject(s)) return {}; const { check, error, retried, fetchedAt, ...project } = s.project; return { kind: "project", project }; };
 // Match new steps to old ones by title; matched steps keep id/progress. Old steps
 // with progress that the new version no longer has stay, after their old neighbour.
 // roadmap.sh node ids of a step (older data kept a single "ref").
-// A step that stands for a roadmap.sh project rather than a topic.
-export const isProject = (s) => s && s.kind === "project" && s.project && typeof s.project.id === "string";
-// The project part that travels with a step (the repository check result stays local).
-const projectOf = (s) => { if (!isProject(s)) return {}; const { check, ...project } = s.project; return { kind: "project", project }; };
 export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
 
 export function mergeSteps(oldSteps, newSteps) {
 	const used = new Set();
 	const merged = newSteps.map((s) => {
+		// Projects match by their roadmap.sh id, never by title; topics never match a project.
+		if (isProject(s)) {
+			const o = oldSteps.find((x) => !used.has(x.id) && isProject(x) && x.project.id === s.project.id);
+			if (!o) return { ...s, _match: "new" };
+			used.add(o.id);
+			// New title/description/tags/difficulty; repo, check, requirements and fetch state stay.
+			const project = { ...s.project, ...o.project, difficulty: s.project.difficulty, tags: s.project.tags, description: s.project.description };
+			return { ...s, id: o.id, status: o.status, sessionIds: o.sessionIds, doneAt: o.doneAt, summary: o.summary, weak: o.weak, project, _match: hasProgress(o) ? "kept-progress" : "kept" };
+		}
 		const key = norm(s.title);
 		let best = null, score = 0;
 		for (const o of oldSteps) {
-			if (used.has(o.id)) continue;
+			if (used.has(o.id) || isProject(o)) continue;
 			const d = dice(key, norm(o.title));
 			if (d > score) { best = o; score = d; }
 		}
@@ -574,6 +589,61 @@ export function mergeSteps(oldSteps, newSteps) {
 		merged.splice(at, 0, { ...o, _match: "preserved" });
 	}
 	return { steps: merged, dropped, preserved };
+}
+
+// ---- placing roadmap.sh projects among the topic steps --------------------------------
+// A project step built from a project card of the roadmap.sh list.
+export const projectStep = (p) => ({ title: p.title, goal: p.description || "", topics: [...(p.tags || [])], kind: "project", project: { id: p.id, difficulty: p.difficulty || "", tags: [...(p.tags || [])], description: p.description || "" } });
+const STOP = new Set("the and for with your from into using basic simple write create build script tool project".split(" "));
+const wordSet = (...parts) => new Set(parts.flat().join(" ").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length >= 3 && !STOP.has(w)).map((w) => w.slice(0, 5)) || []);
+const DIFF = { beginner: 0, intermediate: 1, advanced: 2 };
+const byDifficulty = (a, b) => ((DIFF[a.p.project.difficulty] ?? 3) - (DIFF[b.p.project.difficulty] ?? 3)) || a.i - b.i;
+
+// Each project goes after the topic step it shares the most words with (ties → the later
+// step); no shared word → the end. Projects under one topic, and the tail, run easy → hard.
+export function placeProjects(steps, projects) {
+	if (!projects.length) return [...steps];
+	const after = new Map(), tail = [];
+	projects.forEach((p, i) => {
+		const pw = wordSet(p.title, p.goal, p.topics, p.project.tags || []);
+		let at = -1, best = 0;
+		steps.forEach((s, j) => {
+			if (isProject(s)) return;
+			let n = 0;
+			for (const w of wordSet(s.title, s.topics)) if (pw.has(w)) n++;
+			if (n > 0 && n >= best) { best = n; at = j; }
+		});
+		if (at < 0) tail.push({ p, i }); else after.set(at, [...(after.get(at) || []), { p, i }]);
+	});
+	const out = [];
+	let pending = null; // projects waiting for the existing project steps after their anchor to pass
+	const flush = () => { if (pending) { out.push(...pending.sort(byDifficulty).map((x) => x.p)); pending = null; } };
+	steps.forEach((s, j) => {
+		if (pending && !isProject(s)) flush();
+		out.push(s);
+		if (after.has(j)) pending = after.get(j);
+	});
+	flush();
+	return [...out, ...tail.sort(byDifficulty).map((x) => x.p)];
+}
+
+// Updating a roadmap: projects it already has stay after the topic that preceded them
+// (or at their old index); only projects new to it are placed by words.
+export function placeForUpdate(targetSteps, newTopicSteps, projects) {
+	const have = new Map(targetSteps.filter(isProject).map((s) => [s.project.id, s]));
+	const base = [...newTopicSteps];
+	for (const [i, o] of targetSteps.entries()) {
+		if (!isProject(o)) continue;
+		const p = projects.find((x) => x.project.id === o.project.id);
+		if (!p) continue;
+		const prev = targetSteps.slice(0, i).reverse().find((x) => !isProject(x));
+		let anchor = -1, score = 0;
+		if (prev) base.forEach((s, j) => { if (isProject(s)) return; const d = dice(norm(prev.title), norm(s.title)); if (d > score) { anchor = j; score = d; } });
+		let at;
+		if (anchor >= 0 && score >= 0.75) { at = anchor + 1; while (at < base.length && isProject(base[at])) at++; } else at = Math.min(i, base.length);
+		base.splice(at, 0, p);
+	}
+	return placeProjects(base, projects.filter((p) => !have.has(p.project.id)));
 }
 
 // ---- export -------------------------------------------------------------------------
@@ -688,6 +758,9 @@ export function activate(ctx) {
 				draft.tree = parsed.roots;
 				draft.source = parsed.source || "";
 				draft.materials = draft.source.startsWith("roadmap.sh/");
+				draft.projects = Array.isArray(parsed.projects) ? parsed.projects : [];
+				draft.projectsError = parsed.projectsError || "";
+				draft.withProjects = draft.projects.length > 0;
 				draft.level = parsed.level || "sections";
 				if (!draft.nameSet && parsed.name) draft.name = parsed.name;
 				draft.language = parsed.language || null;
@@ -696,14 +769,15 @@ export function activate(ctx) {
 				mode = "preview"; render();
 			}
 			function applyLevel() {
-				const steps = flatten(draft.tree, draft.level);
+				const topics = flatten(draft.tree, draft.level);
+				const projects = draft.withProjects ? (draft.projects || []).map(projectStep) : [];
 				const target = draft.target && state.roadmaps.find((r) => r.id === draft.target);
 				if (target) {
-					const merged = mergeSteps(target.steps, steps);
+					const merged = mergeSteps(target.steps, placeForUpdate(target.steps, topics, projects));
 					draft.steps = merged.steps;
 					draft.roadmapId = target.id;
 					draft.mergeInfo = { dropped: merged.dropped.length, preserved: merged.preserved.length };
-				} else { draft.steps = steps; draft.mergeInfo = null; }
+				} else { draft.steps = placeProjects(topics, projects); draft.mergeInfo = null; }
 			}
 			const treeFromAi = (result) => result.sections.map((s) => ({ title: s.title, goal: s.goal || "", topics: s.topics || [], children: (s.subsections || []).map((c) => ({ title: c.title, goal: c.goal || "", topics: c.topics || [], children: [] })) }));
 
@@ -728,7 +802,7 @@ export function activate(ctx) {
 					if (!url) return;
 					if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 					const got = await ctx.call("fetchUrl", { url });
-					if (got.kind === "tree") { if (!draft.nameSet && got.name) draft.name = got.name; toPreview({ name: got.name, roots: got.roots, source: got.source }); return; }
+					if (got.kind === "tree") { if (!draft.nameSet && got.name) draft.name = got.name; toPreview({ name: got.name, roots: got.roots, source: got.source, projects: got.projects, projectsError: got.projectsError }); return; }
 					draft.text = got.text; if (!draft.nameSet && got.name) draft.name = got.name;
 					const p = parseInput(got.text);
 					if (p.roots.length) toPreview(p); else { render(); info(T.roadmap, T.noStepsAi); }
@@ -816,6 +890,12 @@ export function activate(ctx) {
 					const tgl = el("span"); mt.append(tgl, el("span", "rmi-muted", T.matToggle));
 					widget("mountToggle", tgl, { label: T.matToggle, checked: Boolean(draft.materials), onChange: (v) => { draft.materials = v; } });
 				}
+				if (draft.projects && draft.projects.length) {
+					const pt = el("div", "rmi-row"); root.append(pt);
+					const ptg = el("span"); pt.append(ptg, el("span", "rmi-muted", T.projToggle(draft.projects.length)));
+					widget("mountToggle", ptg, { label: T.projToggle(draft.projects.length), checked: Boolean(draft.withProjects), onChange: (v) => { draft.withProjects = v; applyLevel(); render(); } });
+				}
+				if (draft.projectsError) root.append(el("p", "rmi-muted", T.projectsError(draft.projectsError)));
 				renderAiPanel();
 				const list = el("ol", "rmi-edit"); root.append(list);
 				draft.steps.forEach((step, i) => {
@@ -830,12 +910,17 @@ export function activate(ctx) {
 						const color = { "kept-progress": "#16a34a", new: "#2563eb", preserved: "#d97706" }[step._match];
 						ctx.ui.mountBadge(bd, { text: T.matchBadge[step._match], ...(color ? { color } : {}) }, { signal: renderCtl.signal });
 					}
+					if (isProject(step)) {
+						const pb = el("span"); head.append(pb);
+						ctx.ui.mountBadge(pb, { text: T.projectBadge(step.project.difficulty) }, { signal: renderCtl.signal });
+					}
 					const tools = el("div", "rmi-row"); head.append(tools);
 					const u = el("span"), d = el("span"), x = el("span"); tools.append(u, d, x);
 					const move = (dir) => { const j = i + dir; [draft.steps[i], draft.steps[j]] = [draft.steps[j], draft.steps[i]]; render(); };
 					button(u, T.up, () => move(-1), { variant: "ghost", disabled: i === 0 });
 					button(d, T.down, () => move(1), { variant: "ghost", disabled: i === draft.steps.length - 1 });
 					button(x, T.remove, () => { draft.steps.splice(i, 1); render(); }, { variant: "ghost" });
+					if (isProject(step)) { if (step.goal) li.append(el("div", "rmi-topics", step.goal)); return; }
 					const g = el("div", "rmi-field"); li.append(g);
 					widget("mountTextarea", g, { label: T.goal, value: step.goal, rows: 2, onChange: (v) => { step.goal = v; } });
 					const tp = el("div", "rmi-field"); li.append(tp);
