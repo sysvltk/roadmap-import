@@ -66,4 +66,16 @@ ok(tr[0].title === "Проект: статистика" && tr[0].kind === "proje
 // a merge never carries identity
 const merged = acceptReview(original, [{ title: "AB", goal: "g", topics: [], change: "merged", from: [1, 2] }]);
 ok(merged[0].id === undefined && merged[0].refs.join() === "r-a,r-b", "merged step: no id, refs from both");
+// fresh-import steps have no id: kept and moved projects still keep kind and project
+{
+	const fresh = [{ title: "A", goal: "g", topics: ["t"] }, { title: "Proj", goal: "build", topics: [], kind: "project", project: { id: "server-stats", difficulty: "beginner", description: "d", tags: [] } }];
+	const r = acceptReview(fresh, [
+		{ title: "Proj", goal: "build", topics: [], change: "moved", from: [2] },
+		{ title: "A", goal: "g", topics: ["t"], change: "kept", from: [1] },
+	]);
+	ok(isProject(r[0]) && r[0].project.id === "server-stats" && r[0].id === undefined, "id-less moved project keeps kind and project");
+	ok(!isProject(r[1]) && !("kind" in r[1]), "id-less topic stays a plain topic");
+	const r2 = acceptReview(fresh, [{ title: "Проект", goal: "g", topics: [], change: "kept", from: [2] }]);
+	ok(isProject(r2[0]) && r2[0].title === "Проект", "id-less kept project keeps kind and project");
+}
 done();

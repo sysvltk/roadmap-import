@@ -569,15 +569,17 @@ export function acceptReview(original, resultSteps) {
 		const src = s.from.length === 1 && ["kept", "edited", "moved"].includes(s.change) ? original[s.from[0] - 1] : null;
 		if (src && src.id && !used.has(src.id)) {
 			used.add(src.id);
-			Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary, weak: src.weak, ...(src.materials ? { materials: src.materials } : {}), ...(isProject(src) ? { kind: src.kind, project: src.project } : {}) });
+			Object.assign(next, { id: src.id, status: src.status, sessionIds: src.sessionIds, doneAt: src.doneAt, summary: src.summary, weak: src.weak, ...(src.materials ? { materials: src.materials } : {}) });
 		}
+		// A project stays a project even when the original has no id yet (a fresh import).
+		if (src && isProject(src)) Object.assign(next, { kind: src.kind, project: src.project });
 		return next;
 	});
 }
-// Match new steps to old ones by title; matched steps keep id/progress. Old steps
-// with progress that the new version no longer has stay, after their old neighbour.
 // roadmap.sh node ids of a step (older data kept a single "ref").
 export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
+// Match new steps to old ones by title; matched steps keep id/progress. Old steps
+// with progress that the new version no longer has stay, after their old neighbour.
 export function mergeSteps(oldSteps, newSteps) {
 	const used = new Set();
 	const merged = newSteps.map((s) => {
