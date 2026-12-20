@@ -481,7 +481,7 @@ function parseJson(text) {
 	try { data = JSON.parse(text); } catch { return null; }
 	const steps = Array.isArray(data) ? data : data && Array.isArray(data.steps) ? data.steps : null;
 	if (!steps) return null;
-	const leaf = (s) => Object.assign(node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []), stepRefs(s).length ? { refs: stepRefs(s) } : {});
+	const leaf = (s) => Object.assign(node(s.title, s.goal || "", Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : []), stepRefs(s).length ? { refs: stepRefs(s) } : {}, projectOf(s));
 	const source = data && typeof data.source === "string" ? data.source : "";
 	const valid = steps.filter((s) => s && typeof s.title === "string");
 	// Steps carrying "section" (exported at subtopic level) regroup under their sections.
@@ -513,7 +513,7 @@ export const treeDepth = (roots) => roots.length ? 1 + Math.max(0, ...roots.map(
 const allTitles = (n) => n.children.flatMap((c) => [c.title, ...c.topics, ...allTitles(c)]);
 
 export function flatten(roots, level = "sections") {
-	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(stepRefs(n).length ? { refs: stepRefs(n) } : {}) });
+	const asStep = (n) => ({ title: n.title, goal: n.goal || "", topics: [...n.topics, ...allTitles(n)], ...(stepRefs(n).length ? { refs: stepRefs(n) } : {}), ...projectOf(n) });
 	if (level !== "subtopics") return roots.map(asStep);
 	return roots.flatMap((r) => (r.children.length ? r.children.map((c) => {
 		// The parent section stays visible next to the step (and in the brief).
@@ -542,6 +542,10 @@ const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.
 // Match new steps to old ones by title; matched steps keep id/progress. Old steps
 // with progress that the new version no longer has stay, after their old neighbour.
 // roadmap.sh node ids of a step (older data kept a single "ref").
+// A step that stands for a roadmap.sh project rather than a topic.
+export const isProject = (s) => s && s.kind === "project" && s.project && typeof s.project.id === "string";
+// The project part that travels with a step (the repository check result stays local).
+const projectOf = (s) => { if (!isProject(s)) return {}; const { check, ...project } = s.project; return { kind: "project", project }; };
 export const stepRefs = (s) => (!s ? [] : Array.isArray(s.refs) ? s.refs.filter((x) => typeof x === "string" && x) : typeof s.ref === "string" && s.ref ? [s.ref] : []);
 
 export function mergeSteps(oldSteps, newSteps) {
@@ -582,7 +586,7 @@ export function toMarkdown(roadmap) {
 	return lines.join("\n") + "\n";
 }
 export function toJson(roadmap) {
-	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, source: roadmap.source || undefined, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}), ...(stepRefs(s).length ? { refs: stepRefs(s) } : {}) })) }, null, 2);
+	return JSON.stringify({ format: "roadmap-import/1", name: roadmap.name, language: roadmap.language, source: roadmap.source || undefined, steps: roadmap.steps.map((s) => ({ title: s.title, goal: s.goal, topics: s.topics, ...(s.section ? { section: s.section } : {}), ...(stepRefs(s).length ? { refs: stepRefs(s) } : {}), ...projectOf(s) })) }, null, 2);
 }
 
 // ---- small DOM helpers -----------------------------------------------------------

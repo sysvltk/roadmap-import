@@ -10,6 +10,7 @@ const crypto = require("node:crypto");
 
 const FORMAT = 1;
 const STATUSES = ["todo", "active", "done", "skipped"];
+const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
 const MAX_STEPS = 200;
 
 // Lesson language. The brief's labels are localized for ru/en; other languages get
@@ -225,15 +226,36 @@ exports.activate = (ctx) => {
 			.slice(0, 8) : [];
 		return { description: str(m.description, 700), resources, error: str(m.error, 200), fetchedAt: str(m.fetchedAt, 40), ...(m.retried ? { retried: true } : {}) };
 	}
+	// A roadmap.sh project attached to a step; null when it has no valid id.
+	function cleanProject(p) {
+		if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(p.id)) return null;
+		const repo = typeof p.repo === "string" ? p.repo.trim().match(/^https:\/\/github\.com\/([\w.-]{1,100})\/([\w.-]{1,100})$/) : null;
+		const c = p.check && typeof p.check === "object" ? p.check : null;
+		return {
+			id: p.id,
+			difficulty: DIFFICULTIES.includes(p.difficulty) ? p.difficulty : "",
+			tags: cleanList(p.tags, 8, 60),
+			description: str(p.description, 300),
+			requirements: str(p.requirements, 4000),
+			fetchedAt: str(p.fetchedAt, 40),
+			error: str(p.error, 200),
+			...(p.retried ? { retried: true } : {}),
+			...(repo ? { repo: `https://github.com/${repo[1]}/${repo[2]}` } : {}),
+			...(c ? { check: { ok: c.ok === true, at: str(c.at, 40), items: Array.isArray(c.items) ? c.items.filter((i) => i && typeof i === "object").map((i) => ({ key: str(i.key, 40), ok: i.ok === true, text: str(i.text, 300) })).slice(0, 20) : [] } } : {}),
+		};
+	}
 	function cleanSteps(input) {
 		if (!Array.isArray(input) || input.length === 0) throw new Error("A roadmap needs at least one step");
 		if (input.length > MAX_STEPS) throw new Error(`At most ${MAX_STEPS} steps`);
 		return input.map((s) => {
 			const title = str(s && s.title, 200);
 			if (!title) throw new Error("Every step needs a title");
+			const project = s.kind === "project" ? cleanProject(s.project) : null;
 			return {
 				id: typeof s.id === "string" && s.id ? s.id : id(),
 				title,
+				kind: project ? "project" : "topic",
+				...(project ? { project } : {}),
 				goal: str(s.goal, 2000),
 				topics: Array.isArray(s.topics) ? s.topics.map((t) => str(t, 200)).filter(Boolean).slice(0, 50) : [],
 				status: STATUSES.includes(s.status) ? s.status : "todo",
