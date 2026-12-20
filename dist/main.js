@@ -254,7 +254,7 @@ DICT.fr = { ...DICT.en,
 	imageTooBig: "L'image dépasse 8 Mo.",
 	uiLang: "Langue de l'interface",
 	matToggle: "Récupérer les ressources des étapes sur roadmap.sh (description du thème et liens vers cours, articles, vidéos)", matStatus: (d, n) => `Ressources roadmap.sh : ${d} sur ${n}`, matRetry: "Réessayer", matCount: (n) => `ressources : ${n}`, weak: "Points faibles", weakClear: "Retirer",
-	projToggle: (n) => `Ajouter les projets de roadmap.sh (${n})`, projectsError: (m) => `Les projets n'ont pas pu être chargés: ${m}`, projectBadge: (d) => d ? `Projet · ${d}` : "Projet",
+	projToggle: (n) => `Ajouter les projets de roadmap.sh (${n})`, projectsError: (m) => `Les projets n'ont pas pu être chargés : ${m}`, projectBadge: (d) => d ? `Projet · ${d}` : "Projet",
 	lessonLang: "Langue des cours", langHint: "Les prompts des étapes et les cours utilisent cette langue. Par défaut : la langue de la roadmap elle-même.",
 	translate: (l) => `La roadmap est dans une autre langue : « Revoir avec l'IA » traduira les étapes dans la langue : ${l}.`,
 	langs: { ru: "Russe", en: "Anglais", pt: "Portugais (BR)", es: "Espagnol", de: "Allemand", fr: "Français" },
@@ -543,7 +543,8 @@ function dice(a, b) {
 	const total = Math.max(1, a.length - 1 + b.length - 1);
 	return (2 * hit) / total;
 }
-const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.length) || s.summary;
+// A project with a repository link or a check result counts as work the user did.
+const hasProgress = (s) => s.status !== "todo" || (s.sessionIds && s.sessionIds.length) || s.summary || (isProject(s) && (s.project.repo || s.project.check));
 
 // A step that stands for a roadmap.sh project rather than a topic.
 export const isProject = (s) => s && s.kind === "project" && s.project && typeof s.project.id === "string";

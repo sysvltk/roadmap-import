@@ -77,8 +77,18 @@ ok(m._match === "kept-progress", "project match marked kept-progress");
 const again = mergeSteps(merged.steps, [topic("Shell Scripting", ["bash"]), projectStep(stats)]);
 ok(again.steps.filter((s) => s.kind === "project").length === 1 && again.dropped.length === 0, "second update still one project");
 // a topic never title-matches an old project step
-const noDice = mergeSteps([{ id: "p", title: "Server Performance Stats", goal: "", topics: [], kind: "project", project: oldProject, status: "todo", sessionIds: [] }], [topic("Server Performance Stats")]);
+const noDice = mergeSteps([{ id: "p", title: "Server Performance Stats", goal: "", topics: [], kind: "project", project: { id: "server-stats", difficulty: "", tags: [], description: "" }, status: "todo", sessionIds: [] }], [topic("Server Performance Stats")]);
 ok(noDice.steps.length === 1 && noDice.steps[0]._match === "new" && noDice.dropped.length === 1, "topic does not dice-match an old project");
+
+const T0 = (id, title) => ({ id, title, goal: "", topics: [], status: "todo", sessionIds: [] });
+// a todo project with a repo or a check is not dropped when the new list lacks it
+const lone = (extra) => ({ id: "lp", title: "Lone Project", goal: "", topics: [], kind: "project", project: { id: "lone", difficulty: "", tags: [], description: "", ...extra }, status: "todo", sessionIds: [] });
+for (const [what, extra] of [["repo", { repo: "https://github.com/o/r" }], ["check", { check: { ok: false, items: [] } }]]) {
+	const r = mergeSteps([T0("a", "Alpha"), lone(extra)], [topic("Alpha")]);
+	ok(r.dropped.length === 0 && r.preserved.length === 1 && r.steps.some((s) => s.id === "lp" && s._match === "preserved"), `todo project with ${what}, absent from new list → preserved`);
+}
+const bare = mergeSteps([T0("a", "Alpha"), lone({})], [topic("Alpha")]);
+ok(bare.dropped.length === 1 && bare.preserved.length === 0, "bare todo project, absent → still dropped");
 
 // existing projects stay put on update
 const T = (id, title, extra = {}) => ({ id, title, goal: "", topics: [], status: "todo", sessionIds: [], ...extra });
